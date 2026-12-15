@@ -1,0 +1,603 @@
+{
+  "pngi": [
+    {
+      "file": "UI3.pngi",
+      "count": 23,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 2,
+        "y": 2,
+        "w": 88,
+        "h": 66,
+        "ox": 0,
+        "oy": 0
+      }
+    },
+    {
+      "file": "portrait0.pngi",
+      "count": 10,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 221,
+        "h": 282,
+        "ox": 0,
+        "oy": -282
+      }
+    },
+    {
+      "file": "portrait1.pngi",
+      "count": 9,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 323,
+        "h": 280,
+        "ox": 0,
+        "oy": -280
+      }
+    },
+    {
+      "file": "portrait2.pngi",
+      "count": 10,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 228,
+        "h": 277,
+        "ox": 0,
+        "oy": -277
+      }
+    },
+    {
+      "file": "portrait3.pngi",
+      "count": 8,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 215,
+        "h": 280,
+        "ox": 0,
+        "oy": -280
+      }
+    },
+    {
+      "file": "portrait4.pngi",
+      "count": 9,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 212,
+        "h": 282,
+        "ox": 0,
+        "oy": -282
+      }
+    },
+    {
+      "file": "portrait5.pngi",
+      "count": 8,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 315,
+        "h": 282,
+        "ox": 0,
+        "oy": -282
+      }
+    },
+    {
+      "file": "portrait6.pngi",
+      "count": 8,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 301,
+        "h": 290,
+        "ox": 0,
+        "oy": -290
+      }
+    },
+    {
+      "file": "portrait7.pngi",
+      "count": 3,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 216,
+        "h": 278,
+        "ox": 0,
+        "oy": -278
+      }
+    },
+    {
+      "file": "portrait8.pngi",
+      "count": 6,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 1,
+        "y": 1,
+        "w": 194,
+        "h": 225,
+        "ox": 0,
+        "oy": -225
+      }
+    },
+    {
+      "file": "worldmap_focus.pngi",
+      "count": 52,
+      "recSize": 12,
+      "exactSize": true,
+      "pngSize": "512x512",
+      "oob": 0,
+      "sample": {
+        "x": 2,
+        "y": 2,
+        "w": 171,
+        "h": 49,
+        "ox": 159,
+        "oy": 2
+      }
+    }
+  ],
+  "maps": {
+    "totalFiles": 214,
+    "exactParsed": 214,
+    "widthRange": [
+      17,
+      70
+    ],
+    "heightRange": [
+      20,
+      64
+    ],
+    "totalPortals": 1087,
+    "totalFeatures": 2826,
+    "samples": [
+      {
+        "file": "m0.dat",
+        "flags": 0,
+        "width": 48,
+        "height": 48,
+        "totalLayers": 7,
+        "featCount": 4,
+        "portalCount": 10,
+        "exact": true
+      },
+      {
+        "file": "m1.dat",
+        "flags": 0,
+        "width": 20,
+        "height": 36,
+        "totalLayers": 7,
+        "featCount": 1,
+        "portalCount": 6,
+        "exact": true
+      },
+      {
+        "file": "m2.dat",
+        "flags": 0,
+        "width": 30,
+        "height": 30,
+        "totalLayers": 10,
+        "featCount": 7,
+        "portalCount": 16,
+        "exact": true
+      },
+      {
+        "file": "m5.dat",
+        "flags": 0,
+        "width": 25,
+        "height": 20,
+        "totalLayers": 6,
+        "featCount": 0,
+        "portalCount": 4,
+        "exact": true
+      },
+      {
+        "file": "m29.dat",
+        "flags": 0,
+        "width": 40,
+        "height": 30,
+        "totalLayers": 8,
+        "featCount": 0,
+        "portalCount": 8,
+        "exact": true
+      },
+      {
+        "file": "m100.dat",
+        "flags": 0,
+        "width": 40,
+        "height": 60,
+        "totalLayers": 7,
+        "featCount": 0,
+        "portalCount": 4,
+        "exact": true
+      }
+    ]
+  },
+  "mapPack": {
+    "file": "map.dat",
+    "count": 221,
+    "exactEnd": true
+  },
+  "memoryText": [
+    {
+      "file": "memorytext.dat",
+      "count": 18250,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "바바리안"
+    },
+    {
+      "file": "memorytext_e.dat",
+      "count": 1598,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "STR"
+    },
+    {
+      "file": "memorytext_en.dat",
+      "count": 18251,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "Barbarian"
+    },
+    {
+      "file": "memorytext_fr.dat",
+      "count": 18250,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "Barbares"
+    },
+    {
+      "file": "memorytext_jp.dat",
+      "count": 18250,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "ﾊﾞｰﾊﾞﾘｱﾝ"
+    },
+    {
+      "file": "memorytext_zhhans.dat",
+      "count": 18250,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "狂战士"
+    },
+    {
+      "file": "memorytext_zhhant.dat",
+      "count": 18250,
+      "firstOffsetMatchesHeaderEnd": true,
+      "sample0": "狂戰士"
+    }
+  ],
+  "gameDat": {
+    "file": "game.dat",
+    "tableCount": 88,
+    "fixedTablesExact": 88,
+    "exactEnd": true,
+    "first10Tables": [
+      {
+        "table": 0,
+        "rows": 6,
+        "rowSize": 17,
+        "bytes": 108
+      },
+      {
+        "table": 1,
+        "rows": 7,
+        "rowSize": 6,
+        "bytes": 48
+      },
+      {
+        "table": 2,
+        "rows": 60,
+        "rowSize": 1,
+        "bytes": 66
+      },
+      {
+        "table": 3,
+        "rows": 18,
+        "rowSize": 24,
+        "bytes": 438
+      },
+      {
+        "table": 4,
+        "rows": 9,
+        "rowSize": 4,
+        "bytes": 42
+      },
+      {
+        "table": 5,
+        "rows": 53,
+        "rowSize": 11,
+        "bytes": 589
+      },
+      {
+        "table": 6,
+        "rows": 22,
+        "rowSize": 5,
+        "bytes": 116
+      },
+      {
+        "table": 7,
+        "rows": 14,
+        "rowSize": 1,
+        "bytes": 20
+      },
+      {
+        "table": 8,
+        "rows": 26,
+        "rowSize": 5,
+        "bytes": 136
+      },
+      {
+        "table": 9,
+        "rows": 30,
+        "rowSize": 2,
+        "bytes": 66
+      }
+    ]
+  },
+  "spritePacks": [
+    {
+      "file": "i_character.dat",
+      "totalCount": 4671,
+      "counts": [
+        2851,
+        20,
+        1505,
+        295,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 1321,
+      "rawEntries": 3350,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_effect.dat",
+      "totalCount": 1602,
+      "counts": [
+        374,
+        0,
+        993,
+        197,
+        11,
+        27
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 353,
+      "rawEntries": 1249,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_imgfont.dat",
+      "totalCount": 114,
+      "counts": [
+        114,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 8,
+      "rawEntries": 106,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_item.dat",
+      "totalCount": 298,
+      "counts": [
+        298,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 138,
+      "rawEntries": 160,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_mapfeature.dat",
+      "totalCount": 125,
+      "counts": [
+        116,
+        0,
+        0,
+        0,
+        2,
+        7
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 111,
+      "rawEntries": 14,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_monster0.dat",
+      "totalCount": 861,
+      "counts": [
+        346,
+        9,
+        406,
+        100,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 176,
+      "rawEntries": 685,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_monster1.dat",
+      "totalCount": 233,
+      "counts": [
+        77,
+        0,
+        120,
+        27,
+        2,
+        7
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 58,
+      "rawEntries": 175,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_monster2.dat",
+      "totalCount": 261,
+      "counts": [
+        77,
+        0,
+        146,
+        27,
+        2,
+        9
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 43,
+      "rawEntries": 218,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_monster3.dat",
+      "totalCount": 1989,
+      "counts": [
+        736,
+        2,
+        913,
+        243,
+        23,
+        72
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 671,
+      "rawEntries": 1318,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_monster4.dat",
+      "totalCount": 557,
+      "counts": [
+        203,
+        0,
+        273,
+        81,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 178,
+      "rawEntries": 379,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_npc.dat",
+      "totalCount": 382,
+      "counts": [
+        208,
+        1,
+        112,
+        61,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 122,
+      "rawEntries": 260,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_tile.dat",
+      "totalCount": 1485,
+      "counts": [
+        1459,
+        0,
+        0,
+        0,
+        6,
+        20
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 1348,
+      "rawEntries": 137,
+      "sampleDecodedOk": 16
+    },
+    {
+      "file": "i_ui.dat",
+      "totalCount": 301,
+      "counts": [
+        285,
+        0,
+        14,
+        2,
+        0,
+        0
+      ],
+      "countsSumMatchesTotal": true,
+      "endOffsetMatchesFileSize": true,
+      "lzmaEntries": 123,
+      "rawEntries": 178,
+      "sampleDecodedOk": 16
+    }
+  ],
+  "font": {
+    "file": "font.fnt",
+    "bytes": 3960,
+    "glyphBytes": 12,
+    "glyphCount": 330,
+    "dimensions": "8x12 1bpp (0=ink, 1=bg)"
+  }
+}

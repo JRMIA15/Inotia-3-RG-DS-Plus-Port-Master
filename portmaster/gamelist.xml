@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<gameList>
+  <game>
+    <path>./Inotia3.sh</path>
+    <name>Inotia 3: Children of Carnia</name>
+    <desc>Action RPG native aarch64 dual-screen port for Anbernic RG DS Plus (BananaOS), featuring bottom-screen Command Deck, Pause Menu skill bar, 4-slot quick save/load, built-in save persistence, and R2 screen swap.</desc>
+    <image>./images/Inotia3.png</image>
+    <thumbnail>./images/Inotia3-thumb.png</thumbnail>
+    <developer>Com2uS</developer>
+    <publisher>Com2uS</publisher>
+    <genre>Action RPG</genre>
+    <players>1</players>
+  </game>
+</gameList>

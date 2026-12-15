@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "name": "inotia3.zip",
+  "items": [
+    "Inotia3.sh",
+    "inotia3/"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Inotia 3: Children of Carnia",
+    "porter": "JRMIA15",
+    "desc": "Native aarch64 C++17 + SDL2 HLE runtime running the real Inotia 3 libgame.so for Anbernic RG DS Plus (BananaOS), with dual-screen Command Deck, Pause Menu skill bar, 4-slot quick save/load, built-in save persistence, R2 screen swap, and SDL2_mixer audio.",
+    "inst": "Supply your own legally owned Inotia 3 Android APK assets: copy game_res/ into ports/inotia3/game_res/ and place libgame.so, game_assets.bin, and game_assets.json in ports/inotia3/hle/ alongside inotia3_rgds.aarch64.",
+    "genres": [
+      "rpg",
+      "action"
+    ],
+    "avail": true,
+    "runtime": null,
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ]
+  }
+}

@@ -1,0 +1,2986 @@
+{
+  "binary": "apktool/lib/armeabi/libgame.so",
+  "fileSize": 1359908,
+  "elf": {
+    "class": "ELF32",
+    "machine": "ARM (EM_ARM=40)",
+    "neededLibs": [
+      "libGLESv1_CM.so",
+      "libdl.so",
+      "liblog.so",
+      "libstdc++.so",
+      "libm.so",
+      "libc.so"
+    ],
+    "sectionCount": 23,
+    "sections": [
+      {
+        "name": "",
+        "addr": "0x0",
+        "offset": "0x0",
+        "size": 0
+      },
+      {
+        "name": ".dynsym",
+        "addr": "0x114",
+        "offset": "0x114",
+        "size": 126336
+      },
+      {
+        "name": ".dynstr",
+        "addr": "0x1ee94",
+        "offset": "0x1ee94",
+        "size": 163164
+      },
+      {
+        "name": ".hash",
+        "addr": "0x46bf0",
+        "offset": "0x46bf0",
+        "size": 47988
+      },
+      {
+        "name": ".rel.dyn",
+        "addr": "0x52764",
+        "offset": "0x52764",
+        "size": 23688
+      },
+      {
+        "name": ".rel.plt",
+        "addr": "0x583ec",
+        "offset": "0x583ec",
+        "size": 1424
+      },
+      {
+        "name": ".plt",
+        "addr": "0x5897c",
+        "offset": "0x5897c",
+        "size": 2156
+      },
+      {
+        "name": ".text",
+        "addr": "0x591e8",
+        "offset": "0x591e8",
+        "size": 744672
+      },
+      {
+        "name": ".ARM.extab",
+        "addr": "0x10eec8",
+        "offset": "0x10eec8",
+        "size": 14748
+      },
+      {
+        "name": ".ARM.exidx",
+        "addr": "0x112864",
+        "offset": "0x112864",
+        "size": 40632
+      },
+      {
+        "name": ".rodata",
+        "addr": "0x11c720",
+        "offset": "0x11c720",
+        "size": 136100
+      },
+      {
+        "name": ".data.rel.ro.local",
+        "addr": "0x13ec30",
+        "offset": "0x13dc30",
+        "size": 196
+      },
+      {
+        "name": ".fini_array",
+        "addr": "0x13ecf4",
+        "offset": "0x13dcf4",
+        "size": 8
+      },
+      {
+        "name": ".init_array",
+        "addr": "0x13ecfc",
+        "offset": "0x13dcfc",
+        "size": 20
+      },
+      {
+        "name": ".data.rel.ro",
+        "addr": "0x13ed10",
+        "offset": "0x13dd10",
+        "size": 2784
+      },
+      {
+        "name": ".dynamic",
+        "addr": "0x13f7f0",
+        "offset": "0x13e7f0",
+        "size": 264
+      },
+      {
+        "name": ".got",
+        "addr": "0x13f8fc",
+        "offset": "0x13e8fc",
+        "size": 9988
+      },
+      {
+        "name": ".data",
+        "addr": "0x142000",
+        "offset": "0x141000",
+        "size": 42872
+      },
+      {
+        "name": ".bss",
+        "addr": "0x14c778",
+        "offset": "0x14b778",
+        "size": 12646787
+      },
+      {
+        "name": ".comment",
+        "addr": "0x0",
+        "offset": "0x14b778",
+        "size": 1010
+      },
+      {
+        "name": ".note.gnu.gold-version",
+        "addr": "0x0",
+        "offset": "0x14bb6c",
+        "size": 28
+      },
+      {
+        "name": ".ARM.attributes",
+        "addr": "0x0",
+        "offset": "0x14bb88",
+        "size": 43
+      },
+      {
+        "name": ".shstrtab",
+        "addr": "0x0",
+        "offset": "0x14bbb3",
+        "size": 216
+      }
+    ]
+  },
+  "symbols": {
+    "totalDynsymEntries": 7896,
+    "importsCount": 182,
+    "exportedFuncsCount": 5962,
+    "exportedObjsCount": 1751,
+    "jniExportsCount": 40
+  },
+  "importCategories": {
+    "GLESv1_CM": [
+      "glActiveTexture",
+      "glClientActiveTexture",
+      "glDepthMask",
+      "glStencilMask",
+      "glDisable",
+      "glEnable",
+      "glBlendFunc",
+      "glShadeModel",
+      "glEnableClientState",
+      "glDisableClientState",
+      "glTexCoordPointer",
+      "glVertexPointer",
+      "glColorPointer",
+      "glTexEnvx",
+      "glGenTextures",
+      "glBindTexture",
+      "glTexParameteri",
+      "glTexImage2D",
+      "glMatrixMode",
+      "glLoadIdentity",
+      "glColor4x",
+      "glDrawArrays",
+      "glViewport",
+      "glOrthox",
+      "glTranslatex",
+      "glScalex",
+      "glRotatex",
+      "glTexSubImage2D",
+      "glDeleteTextures",
+      "glAlphaFunc",
+      "glClear",
+      "glClearColor",
+      "glClearColorx",
+      "glCompressedTexImage2D",
+      "glCopyTexImage2D",
+      "glCopyTexSubImage2D",
+      "glDrawElements",
+      "glFinish",
+      "glFrustumx",
+      "glGetError",
+      "glGetFixedv",
+      "glGetIntegerv",
+      "glGetPointerv",
+      "glIsEnabled",
+      "glLightxv",
+      "glLineWidthx",
+      "glLoadMatrixf",
+      "glLoadMatrixx",
+      "glMultMatrixx",
+      "glNormalPointer",
+      "glPointSizex",
+      "glPopMatrix",
+      "glPushMatrix",
+      "glScissor",
+      "glTexEnvf",
+      "glTexEnvxv",
+      "glTexParameterf",
+      "glTexParameterx"
+    ],
+    "pthread": [
+      "pthread_mutex_destroy",
+      "pthread_mutex_lock",
+      "pthread_mutex_unlock",
+      "pthread_mutex_init",
+      "pthread_setspecific",
+      "pthread_getspecific",
+      "pthread_key_create",
+      "pthread_key_delete",
+      "pthread_create",
+      "pthread_self",
+      "pthread_detach",
+      "pthread_exit",
+      "pthread_mutex_trylock",
+      "pthread_mutexattr_init",
+      "pthread_mutexattr_settype",
+      "pthread_mutexattr_destroy",
+      "pthread_cond_signal",
+      "pthread_cond_destroy",
+      "pthread_cond_init",
+      "pthread_equal",
+      "pthread_join",
+      "pthread_cond_timedwait",
+      "pthread_cond_wait"
+    ],
+    "posix_fs": [
+      "fwrite",
+      "fopen",
+      "fclose",
+      "fgetc",
+      "dup",
+      "fgets",
+      "remove",
+      "lseek",
+      "write",
+      "read",
+      "statfs",
+      "open",
+      "close",
+      "stat",
+      "opendir",
+      "readdir",
+      "closedir",
+      "mkdir",
+      "rename",
+      "unlink",
+      "lstat",
+      "fsync",
+      "feof",
+      "fstat",
+      "fread"
+    ],
+    "posix_net": [
+      "inet_ntoa",
+      "inet_addr",
+      "getaddrinfo",
+      "freeaddrinfo",
+      "select",
+      "getsockopt",
+      "recvfrom",
+      "send",
+      "socket",
+      "fcntl",
+      "connect"
+    ],
+    "libdl": [
+      "dlopen",
+      "dlsym",
+      "dlclose"
+    ],
+    "liblog": [
+      "__android_log_write"
+    ],
+    "libm": [
+      "sin",
+      "cos",
+      "__isinf",
+      "pow"
+    ],
+    "libc_cxx_other": [
+      "__cxa_finalize",
+      "__cxa_atexit",
+      "strlen",
+      "memset",
+      "__stack_chk_fail",
+      "__stack_chk_guard",
+      "strcpy",
+      "atoll",
+      "memcpy",
+      "strcat",
+      "malloc",
+      "free",
+      "strcmp",
+      "atoi",
+      "strncpy",
+      "strtok",
+      "strstr",
+      "strncat",
+      "memcmp",
+      "memmove",
+      "__aeabi_atexit",
+      "lrand48",
+      "sprintf",
+      "snprintf",
+      "qsort",
+      "vsnprintf",
+      "time",
+      "__errno",
+      "strtoll",
+      "__sF",
+      "strerror",
+      "strchr",
+      "strtod",
+      "abort",
+      "realloc",
+      "munmap",
+      "mmap",
+      "__assert2",
+      "fprintf",
+      "raise",
+      "__gnu_Unwind_Find_exidx",
+      "strdup",
+      "gettimeofday",
+      "getpid",
+      "kill",
+      "sleep",
+      "system",
+      "strrchr",
+      "strncmp",
+      "usleep",
+      "calloc",
+      "vsprintf",
+      "__page_size",
+      "nanosleep",
+      "srand48",
+      "longjmp",
+      "setjmp"
+    ]
+  },
+  "jniExports": [
+    {
+      "name": "Java_com_com2us_wrapper_WrapperUserDefined_ADStop",
+      "addr": "0x59c41",
+      "size": 2
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperUserDefined_MarketSelectCallback",
+      "addr": "0x5a085",
+      "size": 18
+    },
+    {
+      "name": "Java_com_com2us_peppermint_HubBridge_callCSHubInitialize",
+      "addr": "0xcf305",
+      "size": 56
+    },
+    {
+      "name": "Java_com_com2us_peppermint_HubBridge_hubCallbackWithJSON",
+      "addr": "0xcf33d",
+      "size": 46
+    },
+    {
+      "name": "Java_com_com2us_module_inapp_InApp_jniInAppInitialize",
+      "addr": "0xd5160",
+      "size": 184
+    },
+    {
+      "name": "Java_com_com2us_module_inapp_InApp_jniInAppUninitialize",
+      "addr": "0xd5218",
+      "size": 108
+    },
+    {
+      "name": "Java_com_com2us_module_inapp_InApp_resultPostInApp",
+      "addr": "0xd64b8",
+      "size": 3616
+    },
+    {
+      "name": "Java_com_com2us_module_inapp_InApp_resultPostLicense",
+      "addr": "0xd72d8",
+      "size": 180
+    },
+    {
+      "name": "Java_com_com2us_module_inapp_InApp_resultPostTarget",
+      "addr": "0xd738c",
+      "size": 124
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniInitialize",
+      "addr": "0xd7409",
+      "size": 96
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniUninitialize",
+      "addr": "0xd7469",
+      "size": 52
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniUserAgreeNotifier",
+      "addr": "0xd78a5",
+      "size": 8
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniActiveUserNotifier",
+      "addr": "0xd78fd",
+      "size": 8
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniNoticeShowPopupNotifier",
+      "addr": "0xd7d39",
+      "size": 12
+    },
+    {
+      "name": "Java_com_com2us_module_activeuser_ActiveUser_jniNoticePopupNotifier",
+      "addr": "0xd7d45",
+      "size": 48
+    },
+    {
+      "name": "Java_com_com2us_module_mercury_Mercury_nativeMercuryInitialize",
+      "addr": "0xd7d75",
+      "size": 60
+    },
+    {
+      "name": "Java_com_com2us_module_mercury_Mercury_nativeMercuryCallBack",
+      "addr": "0xd7db1",
+      "size": 24
+    },
+    {
+      "name": "Java_com_com2us_module_mercury_Mercury_nativeMercuryCallBackWithData",
+      "addr": "0xd7ddd",
+      "size": 60
+    },
+    {
+      "name": "Java_com_com2us_module_offerwall_Offerwall_nativeOfferwallInitialize",
+      "addr": "0xd846d",
+      "size": 60
+    },
+    {
+      "name": "Java_com_com2us_module_offerwall_Offerwall_nativeOfferwallCallBack",
+      "addr": "0xd84a9",
+      "size": 12
+    },
+    {
+      "name": "Java_com_com2us_module_offerwall_Offerwall_nativeOfferwallRewardCallBack",
+      "addr": "0xd84b5",
+      "size": 60
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_nativeForceStopDownload",
+      "addr": "0xd9c85",
+      "size": 16
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeCheckQueueEvent",
+      "addr": "0xd9c95",
+      "size": 64
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_nativeUserInput",
+      "addr": "0xd9cd5",
+      "size": 28
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_nativeWebviewCB",
+      "addr": "0xd9ded",
+      "size": 24
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_resultPostNotice",
+      "addr": "0xda3cd",
+      "size": 100
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperHttp_nativeConnectCB",
+      "addr": "0xdaec9",
+      "size": 40
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeReDraw",
+      "addr": "0xdafd5",
+      "size": 16
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeRender",
+      "addr": "0xdafe5",
+      "size": 14
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeEvent",
+      "addr": "0xdb4e5",
+      "size": 68
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeResumeClet",
+      "addr": "0xdb529",
+      "size": 52
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeResume",
+      "addr": "0xdb55d",
+      "size": 164
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativePause",
+      "addr": "0xdb601",
+      "size": 32
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativePreInit",
+      "addr": "0xdb621",
+      "size": 106
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeDone",
+      "addr": "0xdc081",
+      "size": 352
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperRenderer_nativeInit",
+      "addr": "0xdc411",
+      "size": 1292
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_nativeDownloadProcess",
+      "addr": "0xdc921",
+      "size": 516
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperJinterface_nativeDefaultUserInput",
+      "addr": "0xdd729",
+      "size": 32
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperProtection_nativeSetHackAppData",
+      "addr": "0xdf209",
+      "size": 32
+    },
+    {
+      "name": "Java_com_com2us_wrapper_WrapperProtection_nativeHackAppDataInitialize",
+      "addr": "0xdf539",
+      "size": 68
+    }
+  ],
+  "javaNativeDecls": [
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 108,
+      "decl": "public static native void clickAdWidget(int i);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 110,
+      "decl": "private static native void nativeBillCB(int i, int i2);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 113,
+      "decl": "public static native void nativeDefaultUserInput(int i, byte[] bArr, int i2);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 116,
+      "decl": "public static native void nativeDownloadProcess();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 118,
+      "decl": "private static native void nativeForceStopDownload();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 121,
+      "decl": "public static native void nativeUserInput(int i, int i2, int i3);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 123,
+      "decl": "public static native void nativeWebviewCB(int i);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperJinterface.java",
+      "line": 125,
+      "decl": "public static native void resultPostNotice(int i);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 52,
+      "decl": "private static native void nativeCheckQueueEvent();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 55,
+      "decl": "public static native void nativeDone();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 57,
+      "decl": "private static native void nativeEvent(int i, int i2, int i3, int i4);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 59,
+      "decl": "private static native void nativeInit(long[] jArr, int[] iArr, int[] iArr2, float[] fArr, Object obj);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 61,
+      "decl": "private static native void nativePause();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 63,
+      "decl": "private static native void nativePreInit(int[] iArr, int i, int i2);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 65,
+      "decl": "private static native void nativeReDraw();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 67,
+      "decl": "private static native void nativeRender(int i);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 69,
+      "decl": "private static native void nativeResume();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperRenderer.java",
+      "line": 71,
+      "decl": "private static native void nativeResumeClet();"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperProtection.java",
+      "line": 28,
+      "decl": "private native Object[] nativeHackAppDataInitialize(long j, int[] iArr);"
+    },
+    {
+      "file": "sources/com/com2us/wrapper/WrapperProtection.java",
+      "line": 31,
+      "decl": "public native void nativeSetHackAppData(String[] strArr, long j);"
+    }
+  ],
+  "subsystems": [
+    {
+      "name": "(no_prefix)",
+      "count": 667,
+      "totalBytes": 105508
+    },
+    {
+      "name": "CS",
+      "count": 337,
+      "totalBytes": 19046
+    },
+    {
+      "name": "CHAR",
+      "count": 304,
+      "totalBytes": 46728
+    },
+    {
+      "name": "png",
+      "count": 233,
+      "totalBytes": 47670
+    },
+    {
+      "name": "",
+      "count": 189,
+      "totalBytes": 25862
+    },
+    {
+      "name": "GAMESTATE",
+      "count": 183,
+      "totalBytes": 29366
+    },
+    {
+      "name": "C++:other",
+      "count": 107,
+      "totalBytes": 7186
+    },
+    {
+      "name": "TouchUIView",
+      "count": 95,
+      "totalBytes": 17128
+    },
+    {
+      "name": "SGL",
+      "count": 89,
+      "totalBytes": 12982
+    },
+    {
+      "name": "CHARBOSS",
+      "count": 83,
+      "totalBytes": 14756
+    },
+    {
+      "name": "CONTROL2",
+      "count": 80,
+      "totalBytes": 2982
+    },
+    {
+      "name": "ITEMSYSTEM",
+      "count": 75,
+      "totalBytes": 9644
+    },
+    {
+      "name": "GRP",
+      "count": 71,
+      "totalBytes": 8000
+    },
+    {
+      "name": "UI",
+      "count": 70,
+      "totalBytes": 10178
+    },
+    {
+      "name": "STATEMAINMENU",
+      "count": 67,
+      "totalBytes": 2028
+    },
+    {
+      "name": "json",
+      "count": 62,
+      "totalBytes": 4038
+    },
+    {
+      "name": "GRPX",
+      "count": 61,
+      "totalBytes": 2278
+    },
+    {
+      "name": "SAVE",
+      "count": 60,
+      "totalBytes": 7706
+    },
+    {
+      "name": "MAP",
+      "count": 57,
+      "totalBytes": 10098
+    },
+    {
+      "name": "CSOGL",
+      "count": 56,
+      "totalBytes": 7266
+    },
+    {
+      "name": "CSFB",
+      "count": 55,
+      "totalBytes": 6178
+    },
+    {
+      "name": "CONTROL",
+      "count": 51,
+      "totalBytes": 1658
+    },
+    {
+      "name": "STATE",
+      "count": 51,
+      "totalBytes": 5900
+    },
+    {
+      "name": "MEM",
+      "count": 50,
+      "totalBytes": 1324
+    },
+    {
+      "name": "NW",
+      "count": 48,
+      "totalBytes": 5520
+    },
+    {
+      "name": "GAME",
+      "count": 43,
+      "totalBytes": 1998
+    },
+    {
+      "name": "QUESTSYSTEM",
+      "count": 42,
+      "totalBytes": 8424
+    },
+    {
+      "name": "Config",
+      "count": 41,
+      "totalBytes": 1808
+    },
+    {
+      "name": "UTIL",
+      "count": 41,
+      "totalBytes": 2942
+    },
+    {
+      "name": "JNI_Java",
+      "count": 40,
+      "totalBytes": 7850
+    },
+    {
+      "name": "CHARSYSTEM",
+      "count": 39,
+      "totalBytes": 5890
+    },
+    {
+      "name": "SNASYS",
+      "count": 38,
+      "totalBytes": 3872
+    },
+    {
+      "name": "VP",
+      "count": 38,
+      "totalBytes": 4040
+    },
+    {
+      "name": "PARTY",
+      "count": 36,
+      "totalBytes": 2692
+    },
+    {
+      "name": "NET",
+      "count": 35,
+      "totalBytes": 730
+    },
+    {
+      "name": "GameMenu",
+      "count": 34,
+      "totalBytes": 4650
+    },
+    {
+      "name": "INVEN",
+      "count": 32,
+      "totalBytes": 3936
+    },
+    {
+      "name": "ITEM",
+      "count": 32,
+      "totalBytes": 3868
+    },
+    {
+      "name": "MAINMENU",
+      "count": 31,
+      "totalBytes": 2016
+    },
+    {
+      "name": "EVTSYSTEM",
+      "count": 30,
+      "totalBytes": 9356
+    },
+    {
+      "name": "SOUNDSYSTEM",
+      "count": 30,
+      "totalBytes": 1512
+    },
+    {
+      "name": "APPINFO",
+      "count": 28,
+      "totalBytes": 966
+    },
+    {
+      "name": "SystemMenu",
+      "count": 28,
+      "totalBytes": 4600
+    },
+    {
+      "name": "MIXSYSTEM",
+      "count": 27,
+      "totalBytes": 3418
+    },
+    {
+      "name": "SystemMenuAdventureShop",
+      "count": 26,
+      "totalBytes": 4172
+    },
+    {
+      "name": "C++:File",
+      "count": 25,
+      "totalBytes": 2100
+    },
+    {
+      "name": "PLAYER",
+      "count": 24,
+      "totalBytes": 1766
+    },
+    {
+      "name": "MERCENARYSYSTEM",
+      "count": 22,
+      "totalBytes": 2590
+    },
+    {
+      "name": "EXCELDATA",
+      "count": 21,
+      "totalBytes": 4514
+    },
+    {
+      "name": "TEXTINPUTSYSTEM",
+      "count": 21,
+      "totalBytes": 1092
+    },
+    {
+      "name": "MAPSYSTEM",
+      "count": 21,
+      "totalBytes": 1384
+    },
+    {
+      "name": "C++:SecureVariable",
+      "count": 21,
+      "totalBytes": 1694
+    },
+    {
+      "name": "EFFECTSYSTEM",
+      "count": 20,
+      "totalBytes": 1086
+    },
+    {
+      "name": "AUTH",
+      "count": 20,
+      "totalBytes": 1980
+    },
+    {
+      "name": "C++:ResourceManager",
+      "count": 20,
+      "totalBytes": 2596
+    },
+    {
+      "name": "Flurry",
+      "count": 19,
+      "totalBytes": 38
+    },
+    {
+      "name": "MAPITEMSYSTEM",
+      "count": 19,
+      "totalBytes": 2384
+    },
+    {
+      "name": "FILE",
+      "count": 19,
+      "totalBytes": 360
+    },
+    {
+      "name": "Credit",
+      "count": 19,
+      "totalBytes": 1194
+    },
+    {
+      "name": "NM",
+      "count": 18,
+      "totalBytes": 1106
+    },
+    {
+      "name": "TEXTCTRL2",
+      "count": 17,
+      "totalBytes": 2320
+    },
+    {
+      "name": "INVENMENU",
+      "count": 17,
+      "totalBytes": 3154
+    },
+    {
+      "name": "C++:SGL_Font_Android",
+      "count": 17,
+      "totalBytes": 908
+    },
+    {
+      "name": "DESC",
+      "count": 16,
+      "totalBytes": 7406
+    },
+    {
+      "name": "DEALSYSTEM",
+      "count": 16,
+      "totalBytes": 1444
+    },
+    {
+      "name": "MAPPALETTE",
+      "count": 16,
+      "totalBytes": 778
+    },
+    {
+      "name": "SKILLUI",
+      "count": 15,
+      "totalBytes": 2136
+    },
+    {
+      "name": "SPR",
+      "count": 15,
+      "totalBytes": 19448
+    },
+    {
+      "name": "GAMEPLAY",
+      "count": 15,
+      "totalBytes": 1660
+    },
+    {
+      "name": "LINKEDLIST",
+      "count": 15,
+      "totalBytes": 512
+    },
+    {
+      "name": "HUB",
+      "count": 15,
+      "totalBytes": 1344
+    },
+    {
+      "name": "RESTORE",
+      "count": 15,
+      "totalBytes": 1280
+    },
+    {
+      "name": "matrix",
+      "count": 15,
+      "totalBytes": 3230
+    },
+    {
+      "name": "C2S",
+      "count": 14,
+      "totalBytes": 372
+    },
+    {
+      "name": "BACKUP",
+      "count": 14,
+      "totalBytes": 2042
+    },
+    {
+      "name": "HATESYSTEM",
+      "count": 14,
+      "totalBytes": 960
+    },
+    {
+      "name": "FORM",
+      "count": 14,
+      "totalBytes": 994
+    },
+    {
+      "name": "C++:SGL_Texture",
+      "count": 14,
+      "totalBytes": 1230
+    },
+    {
+      "name": "C++:SGL_Image",
+      "count": 14,
+      "totalBytes": 430
+    },
+    {
+      "name": "SELECTCLASS",
+      "count": 14,
+      "totalBytes": 1352
+    },
+    {
+      "name": "C++:CountryInformation",
+      "count": 14,
+      "totalBytes": 760
+    },
+    {
+      "name": "C++:PackageDecoder",
+      "count": 14,
+      "totalBytes": 1342
+    },
+    {
+      "name": "C++:SGL_ImageBuffer",
+      "count": 14,
+      "totalBytes": 358
+    },
+    {
+      "name": "IMGFONT",
+      "count": 13,
+      "totalBytes": 1174
+    },
+    {
+      "name": "INSTANTMSGSYSTEM",
+      "count": 13,
+      "totalBytes": 928
+    },
+    {
+      "name": "fvector",
+      "count": 13,
+      "totalBytes": 550
+    },
+    {
+      "name": "ASTAR",
+      "count": 13,
+      "totalBytes": 1074
+    },
+    {
+      "name": "SKTDSP",
+      "count": 13,
+      "totalBytes": 890
+    },
+    {
+      "name": "SKTUPLOAD",
+      "count": 13,
+      "totalBytes": 1104
+    },
+    {
+      "name": "hashtable",
+      "count": 13,
+      "totalBytes": 848
+    },
+    {
+      "name": "DICE",
+      "count": 12,
+      "totalBytes": 1890
+    },
+    {
+      "name": "INVENUI",
+      "count": 12,
+      "totalBytes": 1504
+    },
+    {
+      "name": "MIXMENU",
+      "count": 12,
+      "totalBytes": 1238
+    },
+    {
+      "name": "WORLDMAP",
+      "count": 12,
+      "totalBytes": 372
+    },
+    {
+      "name": "TEXTINPUT",
+      "count": 12,
+      "totalBytes": 710
+    },
+    {
+      "name": "AIConfig",
+      "count": 12,
+      "totalBytes": 928
+    },
+    {
+      "name": "POPUPMSG",
+      "count": 11,
+      "totalBytes": 696
+    },
+    {
+      "name": "ACTTRANSSYSTEM",
+      "count": 11,
+      "totalBytes": 2668
+    },
+    {
+      "name": "INSTANTEFFECT",
+      "count": 11,
+      "totalBytes": 714
+    },
+    {
+      "name": "C2SCERT",
+      "count": 11,
+      "totalBytes": 944
+    },
+    {
+      "name": "SPOOL",
+      "count": 11,
+      "totalBytes": 494
+    },
+    {
+      "name": "LISTCONTROL",
+      "count": 11,
+      "totalBytes": 472
+    },
+    {
+      "name": "jLB",
+      "count": 10,
+      "totalBytes": 848
+    },
+    {
+      "name": "PINPUT",
+      "count": 10,
+      "totalBytes": 1048
+    },
+    {
+      "name": "IMGSYS",
+      "count": 10,
+      "totalBytes": 660
+    },
+    {
+      "name": "LISTBOX",
+      "count": 10,
+      "totalBytes": 744
+    },
+    {
+      "name": "GENSYSTEM",
+      "count": 10,
+      "totalBytes": 948
+    },
+    {
+      "name": "Network",
+      "count": 10,
+      "totalBytes": 476
+    },
+    {
+      "name": "SIMPLENOTIFIER",
+      "count": 10,
+      "totalBytes": 630
+    },
+    {
+      "name": "MiniMap",
+      "count": 10,
+      "totalBytes": 1576
+    },
+    {
+      "name": "FILEPACK",
+      "count": 10,
+      "totalBytes": 1108
+    },
+    {
+      "name": "GPOOL",
+      "count": 10,
+      "totalBytes": 426
+    },
+    {
+      "name": "TOUCHINFO",
+      "count": 10,
+      "totalBytes": 856
+    },
+    {
+      "name": "INPUTMONEY",
+      "count": 10,
+      "totalBytes": 864
+    },
+    {
+      "name": "C++:SGL_Texture_Text",
+      "count": 10,
+      "totalBytes": 380
+    },
+    {
+      "name": "C++:Thread",
+      "count": 10,
+      "totalBytes": 480
+    },
+    {
+      "name": "C++:Event",
+      "count": 10,
+      "totalBytes": 782
+    },
+    {
+      "name": "MATH",
+      "count": 9,
+      "totalBytes": 278
+    },
+    {
+      "name": "SKILLMENU",
+      "count": 9,
+      "totalBytes": 1782
+    },
+    {
+      "name": "HubSave",
+      "count": 9,
+      "totalBytes": 1082
+    },
+    {
+      "name": "INPUTQUEUE",
+      "count": 9,
+      "totalBytes": 638
+    },
+    {
+      "name": "GAMELOADER",
+      "count": 9,
+      "totalBytes": 1852
+    },
+    {
+      "name": "ACTPOOL",
+      "count": 9,
+      "totalBytes": 276
+    },
+    {
+      "name": "BUFFPOOL",
+      "count": 9,
+      "totalBytes": 302
+    },
+    {
+      "name": "MAPFEATURESYSTEM",
+      "count": 9,
+      "totalBytes": 710
+    },
+    {
+      "name": "CHARLOCSYSTEM",
+      "count": 9,
+      "totalBytes": 700
+    },
+    {
+      "name": "MAPTRASHSYSTEM",
+      "count": 9,
+      "totalBytes": 374
+    },
+    {
+      "name": "ITEMOPTPOOL",
+      "count": 9,
+      "totalBytes": 292
+    },
+    {
+      "name": "MSGLOG",
+      "count": 9,
+      "totalBytes": 672
+    },
+    {
+      "name": "COMBOBOX",
+      "count": 9,
+      "totalBytes": 740
+    },
+    {
+      "name": "strbuffer",
+      "count": 9,
+      "totalBytes": 260
+    },
+    {
+      "name": "jsonp",
+      "count": 9,
+      "totalBytes": 460
+    },
+    {
+      "name": "C++:Mutex",
+      "count": 9,
+      "totalBytes": 486
+    },
+    {
+      "name": "jMemory",
+      "count": 8,
+      "totalBytes": 576
+    },
+    {
+      "name": "GRPI",
+      "count": 8,
+      "totalBytes": 500
+    },
+    {
+      "name": "MONEY",
+      "count": 8,
+      "totalBytes": 1142
+    },
+    {
+      "name": "WIPEOUT",
+      "count": 8,
+      "totalBytes": 762
+    },
+    {
+      "name": "LZMA",
+      "count": 8,
+      "totalBytes": 702
+    },
+    {
+      "name": "TOUCH",
+      "count": 8,
+      "totalBytes": 258
+    },
+    {
+      "name": "Store",
+      "count": 8,
+      "totalBytes": 546
+    },
+    {
+      "name": "NAMEHIDESYSTEM",
+      "count": 8,
+      "totalBytes": 380
+    },
+    {
+      "name": "BUTTON",
+      "count": 8,
+      "totalBytes": 354
+    },
+    {
+      "name": "TM",
+      "count": 8,
+      "totalBytes": 538
+    },
+    {
+      "name": "C++:MMappedFile",
+      "count": 8,
+      "totalBytes": 682
+    },
+    {
+      "name": "C++:SGL_GLBuffer",
+      "count": 8,
+      "totalBytes": 126
+    },
+    {
+      "name": "CHATFORCE",
+      "count": 7,
+      "totalBytes": 472
+    },
+    {
+      "name": "UICONTROLLIST",
+      "count": 7,
+      "totalBytes": 488
+    },
+    {
+      "name": "EQUIPUI",
+      "count": 7,
+      "totalBytes": 392
+    },
+    {
+      "name": "WEATHERSYSTEM",
+      "count": 7,
+      "totalBytes": 496
+    },
+    {
+      "name": "PMENU",
+      "count": 7,
+      "totalBytes": 1180
+    },
+    {
+      "name": "INVENTASK",
+      "count": 7,
+      "totalBytes": 408
+    },
+    {
+      "name": "SKILLSEAL",
+      "count": 7,
+      "totalBytes": 1262
+    },
+    {
+      "name": "PopUpButton",
+      "count": 7,
+      "totalBytes": 2612
+    },
+    {
+      "name": "NPCBOX",
+      "count": 7,
+      "totalBytes": 780
+    },
+    {
+      "name": "NPCTASKLIST",
+      "count": 7,
+      "totalBytes": 728
+    },
+    {
+      "name": "Extend",
+      "count": 7,
+      "totalBytes": 808
+    },
+    {
+      "name": "PATHPOOL",
+      "count": 7,
+      "totalBytes": 262
+    },
+    {
+      "name": "FPS",
+      "count": 7,
+      "totalBytes": 280
+    },
+    {
+      "name": "OBJVIEWPOOL",
+      "count": 7,
+      "totalBytes": 306
+    },
+    {
+      "name": "NETOPTION",
+      "count": 7,
+      "totalBytes": 492
+    },
+    {
+      "name": "OEMC",
+      "count": 7,
+      "totalBytes": 72
+    },
+    {
+      "name": "INSTANTMSG",
+      "count": 7,
+      "totalBytes": 1040
+    },
+    {
+      "name": "C++:SGL_Resource",
+      "count": 7,
+      "totalBytes": 244
+    },
+    {
+      "name": "C++:textureStore",
+      "count": 7,
+      "totalBytes": 3332
+    },
+    {
+      "name": "C++:SGL_Device_Android_GL11",
+      "count": 7,
+      "totalBytes": 326
+    },
+    {
+      "name": "C++:SGL_Device_iOS_GL11",
+      "count": 7,
+      "totalBytes": 166
+    },
+    {
+      "name": "C++:SGL_Font",
+      "count": 7,
+      "totalBytes": 318
+    },
+    {
+      "name": "C++:CRC32",
+      "count": 7,
+      "totalBytes": 192
+    },
+    {
+      "name": "MEMORYTEXT",
+      "count": 6,
+      "totalBytes": 192
+    },
+    {
+      "name": "GAMEMENU",
+      "count": 6,
+      "totalBytes": 1324
+    },
+    {
+      "name": "INVENCURSOR",
+      "count": 6,
+      "totalBytes": 1200
+    },
+    {
+      "name": "KEY",
+      "count": 6,
+      "totalBytes": 556
+    },
+    {
+      "name": "ACTSYSTEM",
+      "count": 6,
+      "totalBytes": 344
+    },
+    {
+      "name": "CAL",
+      "count": 6,
+      "totalBytes": 460
+    },
+    {
+      "name": "ASPOOL",
+      "count": 6,
+      "totalBytes": 234
+    },
+    {
+      "name": "ASSTACKPOOL",
+      "count": 6,
+      "totalBytes": 230
+    },
+    {
+      "name": "CHARSTATEPOOL",
+      "count": 6,
+      "totalBytes": 230
+    },
+    {
+      "name": "EFFECTPOOL",
+      "count": 6,
+      "totalBytes": 222
+    },
+    {
+      "name": "GOBJPOOL",
+      "count": 6,
+      "totalBytes": 242
+    },
+    {
+      "name": "ACTGROUP",
+      "count": 6,
+      "totalBytes": 600
+    },
+    {
+      "name": "SGRP",
+      "count": 6,
+      "totalBytes": 182
+    },
+    {
+      "name": "TILEPOOL",
+      "count": 6,
+      "totalBytes": 210
+    },
+    {
+      "name": "SKTGXG",
+      "count": 6,
+      "totalBytes": 414
+    },
+    {
+      "name": "SAVESLOT",
+      "count": 6,
+      "totalBytes": 512
+    },
+    {
+      "name": "C++:SGL",
+      "count": 6,
+      "totalBytes": 472
+    },
+    {
+      "name": "C++:SGL_Device",
+      "count": 6,
+      "totalBytes": 188
+    },
+    {
+      "name": "C++:SGL_Context",
+      "count": 6,
+      "totalBytes": 122
+    },
+    {
+      "name": "CONFIRMCHAR",
+      "count": 6,
+      "totalBytes": 596
+    },
+    {
+      "name": "TEXTCTRLSYSTEM2",
+      "count": 5,
+      "totalBytes": 256
+    },
+    {
+      "name": "LISTBOXPOOL",
+      "count": 5,
+      "totalBytes": 182
+    },
+    {
+      "name": "MERCENARYMANAGERMENU",
+      "count": 5,
+      "totalBytes": 636
+    },
+    {
+      "name": "ITEMPOOL",
+      "count": 5,
+      "totalBytes": 178
+    },
+    {
+      "name": "MONSYSTEM",
+      "count": 5,
+      "totalBytes": 708
+    },
+    {
+      "name": "SCROLLTEXT",
+      "count": 5,
+      "totalBytes": 406
+    },
+    {
+      "name": "Portal",
+      "count": 5,
+      "totalBytes": 552
+    },
+    {
+      "name": "LINKEDLISTITEM",
+      "count": 5,
+      "totalBytes": 28
+    },
+    {
+      "name": "ACTTRANS",
+      "count": 5,
+      "totalBytes": 1160
+    },
+    {
+      "name": "VIBRATION",
+      "count": 5,
+      "totalBytes": 120
+    },
+    {
+      "name": "ACTGROUPSYS",
+      "count": 5,
+      "totalBytes": 232
+    },
+    {
+      "name": "SURFACE",
+      "count": 5,
+      "totalBytes": 260
+    },
+    {
+      "name": "SOUNDPLAYER",
+      "count": 5,
+      "totalBytes": 180
+    },
+    {
+      "name": "SkillMenu",
+      "count": 5,
+      "totalBytes": 1040
+    },
+    {
+      "name": "utf8",
+      "count": 5,
+      "totalBytes": 540
+    },
+    {
+      "name": "C++:memoryManager",
+      "count": 5,
+      "totalBytes": 914
+    },
+    {
+      "name": "C++:SGL_Surface",
+      "count": 5,
+      "totalBytes": 96
+    },
+    {
+      "name": "C++:SGL_Drawable",
+      "count": 5,
+      "totalBytes": 96
+    },
+    {
+      "name": "C++:MutexBlock",
+      "count": 5,
+      "totalBytes": 170
+    },
+    {
+      "name": "SetSendPacket",
+      "count": 5,
+      "totalBytes": 602
+    },
+    {
+      "name": "STATUSDIVIDE",
+      "count": 4,
+      "totalBytes": 224
+    },
+    {
+      "name": "EQUIPMENU",
+      "count": 4,
+      "totalBytes": 536
+    },
+    {
+      "name": "GOBJSYSTEM",
+      "count": 4,
+      "totalBytes": 104
+    },
+    {
+      "name": "TIPBOX",
+      "count": 4,
+      "totalBytes": 228
+    },
+    {
+      "name": "MERCENARYINFO",
+      "count": 4,
+      "totalBytes": 296
+    },
+    {
+      "name": "FONT",
+      "count": 4,
+      "totalBytes": 218
+    },
+    {
+      "name": "NPCSYSTEM",
+      "count": 4,
+      "totalBytes": 1212
+    },
+    {
+      "name": "GAMEPARTY",
+      "count": 4,
+      "totalBytes": 314
+    },
+    {
+      "name": "STORE",
+      "count": 4,
+      "totalBytes": 576
+    },
+    {
+      "name": "RES",
+      "count": 4,
+      "totalBytes": 376
+    },
+    {
+      "name": "handleCletEventTouch",
+      "count": 4,
+      "totalBytes": 170
+    },
+    {
+      "name": "NetworkStoreConfirm",
+      "count": 4,
+      "totalBytes": 404
+    },
+    {
+      "name": "ACT",
+      "count": 4,
+      "totalBytes": 118
+    },
+    {
+      "name": "ASLIST",
+      "count": 4,
+      "totalBytes": 128
+    },
+    {
+      "name": "PATH",
+      "count": 4,
+      "totalBytes": 380
+    },
+    {
+      "name": "SHORTCUT",
+      "count": 4,
+      "totalBytes": 280
+    },
+    {
+      "name": "EventObjectSystem",
+      "count": 4,
+      "totalBytes": 264
+    },
+    {
+      "name": "FILETEXT",
+      "count": 4,
+      "totalBytes": 16
+    },
+    {
+      "name": "ITEMDATA",
+      "count": 4,
+      "totalBytes": 108
+    },
+    {
+      "name": "PALETTEGROUP",
+      "count": 4,
+      "totalBytes": 156
+    },
+    {
+      "name": "TILESYSTEM",
+      "count": 4,
+      "totalBytes": 60
+    },
+    {
+      "name": "TRADE",
+      "count": 4,
+      "totalBytes": 504
+    },
+    {
+      "name": "StoreState",
+      "count": 4,
+      "totalBytes": 144
+    },
+    {
+      "name": "C++:SGL_Texture_AsciiTable",
+      "count": 4,
+      "totalBytes": 1124
+    },
+    {
+      "name": "quaternion",
+      "count": 4,
+      "totalBytes": 1602
+    },
+    {
+      "name": "HUBINSTALL",
+      "count": 3,
+      "totalBytes": 344
+    },
+    {
+      "name": "CHARACTERVIEW",
+      "count": 3,
+      "totalBytes": 2128
+    },
+    {
+      "name": "STATUSDICE",
+      "count": 3,
+      "totalBytes": 326
+    },
+    {
+      "name": "UICONTROL",
+      "count": 3,
+      "totalBytes": 156
+    },
+    {
+      "name": "EVENTSTATE",
+      "count": 3,
+      "totalBytes": 148
+    },
+    {
+      "name": "SIEGEITEM",
+      "count": 3,
+      "totalBytes": 216
+    },
+    {
+      "name": "STOREMENU",
+      "count": 3,
+      "totalBytes": 188
+    },
+    {
+      "name": "GAMESYSTEM",
+      "count": 3,
+      "totalBytes": 228
+    },
+    {
+      "name": "MSGQ",
+      "count": 3,
+      "totalBytes": 200
+    },
+    {
+      "name": "InitInfo",
+      "count": 3,
+      "totalBytes": 324
+    },
+    {
+      "name": "MENUSTATECOMMON",
+      "count": 3,
+      "totalBytes": 12
+    },
+    {
+      "name": "CREATECHARACTER",
+      "count": 3,
+      "totalBytes": 200
+    },
+    {
+      "name": "ASSYSTEM",
+      "count": 3,
+      "totalBytes": 36
+    },
+    {
+      "name": "CHARSTATELIST",
+      "count": 3,
+      "totalBytes": 72
+    },
+    {
+      "name": "EFFECTLIST",
+      "count": 3,
+      "totalBytes": 72
+    },
+    {
+      "name": "SNAANI",
+      "count": 3,
+      "totalBytes": 152
+    },
+    {
+      "name": "SNAFRAME",
+      "count": 3,
+      "totalBytes": 154
+    },
+    {
+      "name": "GOBJLIST",
+      "count": 3,
+      "totalBytes": 72
+    },
+    {
+      "name": "EFFECTDAMAGE",
+      "count": 3,
+      "totalBytes": 246
+    },
+    {
+      "name": "TextInfo",
+      "count": 3,
+      "totalBytes": 222
+    },
+    {
+      "name": "Portrait",
+      "count": 3,
+      "totalBytes": 536
+    },
+    {
+      "name": "GMAELOADER",
+      "count": 3,
+      "totalBytes": 324
+    },
+    {
+      "name": "GOBJ",
+      "count": 3,
+      "totalBytes": 90
+    },
+    {
+      "name": "ITEMDATABASE",
+      "count": 3,
+      "totalBytes": 136
+    },
+    {
+      "name": "PALETTE",
+      "count": 3,
+      "totalBytes": 146
+    },
+    {
+      "name": "MAPITEM",
+      "count": 3,
+      "totalBytes": 62
+    },
+    {
+      "name": "TILELIST",
+      "count": 3,
+      "totalBytes": 94
+    },
+    {
+      "name": "NPCTASK",
+      "count": 3,
+      "totalBytes": 102
+    },
+    {
+      "name": "QUEST",
+      "count": 3,
+      "totalBytes": 112
+    },
+    {
+      "name": "COSTUMEPARTS",
+      "count": 3,
+      "totalBytes": 108
+    },
+    {
+      "name": "COSTUME",
+      "count": 3,
+      "totalBytes": 150
+    },
+    {
+      "name": "SNAPAL",
+      "count": 3,
+      "totalBytes": 106
+    },
+    {
+      "name": "SOUND",
+      "count": 3,
+      "totalBytes": 66
+    },
+    {
+      "name": "C++:SGL_Context_GLfixed",
+      "count": 3,
+      "totalBytes": 188
+    },
+    {
+      "name": "SystemMenuSetting",
+      "count": 3,
+      "totalBytes": 308
+    },
+    {
+      "name": "EventHandler",
+      "count": 3,
+      "totalBytes": 1264
+    },
+    {
+      "name": "C++:SGL_Context_FB",
+      "count": 3,
+      "totalBytes": 204
+    },
+    {
+      "name": "READ",
+      "count": 3,
+      "totalBytes": 76
+    },
+    {
+      "name": "Installed",
+      "count": 2,
+      "totalBytes": 6
+    },
+    {
+      "name": "GAMESATE",
+      "count": 2,
+      "totalBytes": 972
+    },
+    {
+      "name": "RESTSTATE",
+      "count": 2,
+      "totalBytes": 78
+    },
+    {
+      "name": "REVIVER",
+      "count": 2,
+      "totalBytes": 104
+    },
+    {
+      "name": "PORTALMENU",
+      "count": 2,
+      "totalBytes": 296
+    },
+    {
+      "name": "ACTDATA",
+      "count": 2,
+      "totalBytes": 160
+    },
+    {
+      "name": "ENCRYPT",
+      "count": 2,
+      "totalBytes": 268
+    },
+    {
+      "name": "GLOBAL",
+      "count": 2,
+      "totalBytes": 88
+    },
+    {
+      "name": "Main",
+      "count": 2,
+      "totalBytes": 32
+    },
+    {
+      "name": "Customize",
+      "count": 2,
+      "totalBytes": 50
+    },
+    {
+      "name": "MENUSTATEUTIL",
+      "count": 2,
+      "totalBytes": 110
+    },
+    {
+      "name": "ASNODE",
+      "count": 2,
+      "totalBytes": 24
+    },
+    {
+      "name": "ASSTACKLIST",
+      "count": 2,
+      "totalBytes": 30
+    },
+    {
+      "name": "ASSTACK",
+      "count": 2,
+      "totalBytes": 10
+    },
+    {
+      "name": "BUFF",
+      "count": 2,
+      "totalBytes": 18
+    },
+    {
+      "name": "BUFFSYSTEM",
+      "count": 2,
+      "totalBytes": 16
+    },
+    {
+      "name": "PATHLIST",
+      "count": 2,
+      "totalBytes": 30
+    },
+    {
+      "name": "MAPFEATURE",
+      "count": 2,
+      "totalBytes": 112
+    },
+    {
+      "name": "FRAMELAYER",
+      "count": 2,
+      "totalBytes": 318
+    },
+    {
+      "name": "CHARLOC",
+      "count": 2,
+      "totalBytes": 50
+    },
+    {
+      "name": "CHARSTATE",
+      "count": 2,
+      "totalBytes": 16
+    },
+    {
+      "name": "DROPSYSTEM",
+      "count": 2,
+      "totalBytes": 4
+    },
+    {
+      "name": "EFFECT",
+      "count": 2,
+      "totalBytes": 144
+    },
+    {
+      "name": "ERR",
+      "count": 2,
+      "totalBytes": 252
+    },
+    {
+      "name": "PortraitInfo",
+      "count": 2,
+      "totalBytes": 94
+    },
+    {
+      "name": "EVTUI",
+      "count": 2,
+      "totalBytes": 140
+    },
+    {
+      "name": "PLAYUI",
+      "count": 2,
+      "totalBytes": 134
+    },
+    {
+      "name": "HATE",
+      "count": 2,
+      "totalBytes": 38
+    },
+    {
+      "name": "KEYSET",
+      "count": 2,
+      "totalBytes": 404
+    },
+    {
+      "name": "MAPPREVLINK",
+      "count": 2,
+      "totalBytes": 108
+    },
+    {
+      "name": "WEATHER",
+      "count": 2,
+      "totalBytes": 154
+    },
+    {
+      "name": "NAMEHIDE",
+      "count": 2,
+      "totalBytes": 30
+    },
+    {
+      "name": "TEXTDATA",
+      "count": 2,
+      "totalBytes": 104
+    },
+    {
+      "name": "Scroll",
+      "count": 2,
+      "totalBytes": 140
+    },
+    {
+      "name": "ScrollObject",
+      "count": 2,
+      "totalBytes": 52
+    },
+    {
+      "name": "C++:SGL_PixelFormat",
+      "count": 2,
+      "totalBytes": 148
+    },
+    {
+      "name": "TITLE",
+      "count": 2,
+      "totalBytes": 62
+    },
+    {
+      "name": "MENUSAVESLOT",
+      "count": 2,
+      "totalBytes": 120
+    },
+    {
+      "name": "Gamemenu",
+      "count": 2,
+      "totalBytes": 38
+    },
+    {
+      "name": "jWD",
+      "count": 2,
+      "totalBytes": 152
+    },
+    {
+      "name": "CSX",
+      "count": 2,
+      "totalBytes": 32
+    },
+    {
+      "name": "SC",
+      "count": 2,
+      "totalBytes": 12
+    },
+    {
+      "name": "inflate",
+      "count": 2,
+      "totalBytes": 2140
+    },
+    {
+      "name": "sns",
+      "count": 1,
+      "totalBytes": 204
+    },
+    {
+      "name": "jYOUR",
+      "count": 1,
+      "totalBytes": 72
+    },
+    {
+      "name": "jGetCC",
+      "count": 1,
+      "totalBytes": 124
+    },
+    {
+      "name": "jUse",
+      "count": 1,
+      "totalBytes": 4
+    },
+    {
+      "name": "c2s",
+      "count": 1,
+      "totalBytes": 4
+    },
+    {
+      "name": "EX",
+      "count": 1,
+      "totalBytes": 2
+    },
+    {
+      "name": "Fluury",
+      "count": 1,
+      "totalBytes": 2
+    },
+    {
+      "name": "CHARACTERMENU",
+      "count": 1,
+      "totalBytes": 652
+    },
+    {
+      "name": "X",
+      "count": 1,
+      "totalBytes": 60
+    },
+    {
+      "name": "MAPCHANGE",
+      "count": 1,
+      "totalBytes": 24
+    },
+    {
+      "name": "STUFFSLOT",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "GameDataDelete",
+      "count": 1,
+      "totalBytes": 44
+    },
+    {
+      "name": "GameDataUpLoad",
+      "count": 1,
+      "totalBytes": 228
+    },
+    {
+      "name": "GameDataDownload",
+      "count": 1,
+      "totalBytes": 172
+    },
+    {
+      "name": "CONTROL2LINK",
+      "count": 1,
+      "totalBytes": 12
+    },
+    {
+      "name": "CONTROLBASE2",
+      "count": 1,
+      "totalBytes": 8
+    },
+    {
+      "name": "CORE",
+      "count": 1,
+      "totalBytes": 34
+    },
+    {
+      "name": "fvecotr",
+      "count": 1,
+      "totalBytes": 18
+    },
+    {
+      "name": "OriginalDisplay",
+      "count": 1,
+      "totalBytes": 148
+    },
+    {
+      "name": "handleCletEvent",
+      "count": 1,
+      "totalBytes": 108
+    },
+    {
+      "name": "COLOR",
+      "count": 1,
+      "totalBytes": 216
+    },
+    {
+      "name": "KEYSYSTEM",
+      "count": 1,
+      "totalBytes": 12
+    },
+    {
+      "name": "DelegateCall",
+      "count": 1,
+      "totalBytes": 72
+    },
+    {
+      "name": "ACTLIST",
+      "count": 1,
+      "totalBytes": 42
+    },
+    {
+      "name": "BUFFUNIT",
+      "count": 1,
+      "totalBytes": 28
+    },
+    {
+      "name": "CHARSTATESYSTEM",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "CHARGUARD",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "CHECKTIME",
+      "count": 1,
+      "totalBytes": 120
+    },
+    {
+      "name": "DEALSALE",
+      "count": 1,
+      "totalBytes": 14
+    },
+    {
+      "name": "EventObject",
+      "count": 1,
+      "totalBytes": 40
+    },
+    {
+      "name": "POS",
+      "count": 1,
+      "totalBytes": 8
+    },
+    {
+      "name": "GAMEINFO",
+      "count": 1,
+      "totalBytes": 36
+    },
+    {
+      "name": "GEN",
+      "count": 1,
+      "totalBytes": 18
+    },
+    {
+      "name": "ITEMSTATICBASE",
+      "count": 1,
+      "totalBytes": 76
+    },
+    {
+      "name": "ITEMOPT",
+      "count": 1,
+      "totalBytes": 10
+    },
+    {
+      "name": "MAPFEATURELAYER",
+      "count": 1,
+      "totalBytes": 14
+    },
+    {
+      "name": "MAPITEMMSG",
+      "count": 1,
+      "totalBytes": 6
+    },
+    {
+      "name": "MERCENARYSLOT",
+      "count": 1,
+      "totalBytes": 26
+    },
+    {
+      "name": "MERCENARSYSTEM",
+      "count": 1,
+      "totalBytes": 12
+    },
+    {
+      "name": "QUESTSYTEM",
+      "count": 1,
+      "totalBytes": 148
+    },
+    {
+      "name": "SKILLINFO",
+      "count": 1,
+      "totalBytes": 12
+    },
+    {
+      "name": "CHECK",
+      "count": 1,
+      "totalBytes": 48
+    },
+    {
+      "name": "INSTANTSYSTEM",
+      "count": 1,
+      "totalBytes": 76
+    },
+    {
+      "name": "RECT",
+      "count": 1,
+      "totalBytes": 64
+    },
+    {
+      "name": "C++:SGL_InitState",
+      "count": 1,
+      "totalBytes": 676
+    },
+    {
+      "name": "C++:SGL_CreateContext",
+      "count": 1,
+      "totalBytes": 52
+    },
+    {
+      "name": "C++:SGL_SetContextAlpha",
+      "count": 1,
+      "totalBytes": 24
+    },
+    {
+      "name": "C++:SGL_DeleteContext",
+      "count": 1,
+      "totalBytes": 8
+    },
+    {
+      "name": "C++:SGL_RedrawCreateTextureFromMem",
+      "count": 1,
+      "totalBytes": 64
+    },
+    {
+      "name": "C++:SGL_SetContextScale",
+      "count": 1,
+      "totalBytes": 64
+    },
+    {
+      "name": "C++:SGL_grpGetStringWidth",
+      "count": 1,
+      "totalBytes": 60
+    },
+    {
+      "name": "C++:SGL_grpGetStringHeight",
+      "count": 1,
+      "totalBytes": 60
+    },
+    {
+      "name": "C++:SGL_grpGetStringWidthWithSystemFont",
+      "count": 1,
+      "totalBytes": 136
+    },
+    {
+      "name": "AUTHERROR",
+      "count": 1,
+      "totalBytes": 340
+    },
+    {
+      "name": "INAPPIMAGEFONT",
+      "count": 1,
+      "totalBytes": 4
+    },
+    {
+      "name": "Systemmenu",
+      "count": 1,
+      "totalBytes": 40
+    },
+    {
+      "name": "ChargeGem",
+      "count": 1,
+      "totalBytes": 14
+    },
+    {
+      "name": "jCC",
+      "count": 1,
+      "totalBytes": 180
+    },
+    {
+      "name": "Base64decode",
+      "count": 1,
+      "totalBytes": 40
+    },
+    {
+      "name": "Base64encode",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "restore",
+      "count": 1,
+      "totalBytes": 20
+    },
+    {
+      "name": "ActiveUser",
+      "count": 1,
+      "totalBytes": 20
+    },
+    {
+      "name": "JNI",
+      "count": 1,
+      "totalBytes": 200
+    },
+    {
+      "name": "Make",
+      "count": 1,
+      "totalBytes": 476
+    },
+    {
+      "name": "nj",
+      "count": 1,
+      "totalBytes": 88
+    },
+    {
+      "name": "C++:GL_Init",
+      "count": 1,
+      "totalBytes": 132
+    },
+    {
+      "name": "C++:RenderCoreRedraw400",
+      "count": 1,
+      "totalBytes": 488
+    },
+    {
+      "name": "C++:RenderCoreRedraw640",
+      "count": 1,
+      "totalBytes": 352
+    },
+    {
+      "name": "C++:RenderCoreRedraw320",
+      "count": 1,
+      "totalBytes": 352
+    },
+    {
+      "name": "C++:RenderCoreRedraw240",
+      "count": 1,
+      "totalBytes": 620
+    },
+    {
+      "name": "C++:RenderCoreRedrawDefault",
+      "count": 1,
+      "totalBytes": 14
+    },
+    {
+      "name": "C++:RenderCoreFlush400",
+      "count": 1,
+      "totalBytes": 668
+    },
+    {
+      "name": "C++:RenderCoreFlush640",
+      "count": 1,
+      "totalBytes": 480
+    },
+    {
+      "name": "C++:RenderCoreFlush320",
+      "count": 1,
+      "totalBytes": 480
+    },
+    {
+      "name": "C++:RenderCoreFlush240",
+      "count": 1,
+      "totalBytes": 856
+    },
+    {
+      "name": "C++:RenderCoreFlushDefault",
+      "count": 1,
+      "totalBytes": 324
+    },
+    {
+      "name": "C++:__utilCreateTextureDataFromMemory",
+      "count": 1,
+      "totalBytes": 500
+    },
+    {
+      "name": "C++:__utilCreateImageFromMemory",
+      "count": 1,
+      "totalBytes": 240
+    },
+    {
+      "name": "C++:__utilCreateImage",
+      "count": 1,
+      "totalBytes": 360
+    },
+    {
+      "name": "C++:drawTexture",
+      "count": 1,
+      "totalBytes": 628
+    },
+    {
+      "name": "CC",
+      "count": 1,
+      "totalBytes": 8
+    },
+    {
+      "name": "C++:nj_findsu",
+      "count": 1,
+      "totalBytes": 36
+    },
+    {
+      "name": "C++:__isValidSocket",
+      "count": 1,
+      "totalBytes": 52
+    },
+    {
+      "name": "C++:__getAvailableIndex",
+      "count": 1,
+      "totalBytes": 52
+    },
+    {
+      "name": "C++:__removeSocket",
+      "count": 1,
+      "totalBytes": 44
+    },
+    {
+      "name": "pop",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "push",
+      "count": 1,
+      "totalBytes": 36
+    },
+    {
+      "name": "C++:SGL_Util",
+      "count": 1,
+      "totalBytes": 34
+    },
+    {
+      "name": "C++:SGL_Context_SNA",
+      "count": 1,
+      "totalBytes": 124
+    },
+    {
+      "name": "matrix4",
+      "count": 1,
+      "totalBytes": 76
+    },
+    {
+      "name": "C++:ParseOffsetAndLengthAndPath",
+      "count": 1,
+      "totalBytes": 202
+    },
+    {
+      "name": "C++:_ThreadProc",
+      "count": 1,
+      "totalBytes": 36
+    },
+    {
+      "name": "GL",
+      "count": 1,
+      "totalBytes": 54
+    },
+    {
+      "name": "C++:GetHeaderLengthV1",
+      "count": 1,
+      "totalBytes": 4
+    },
+    {
+      "name": "C++:GetHeaderLengthV2",
+      "count": 1,
+      "totalBytes": 4
+    },
+    {
+      "name": "C++:GetEncryptLengthV1",
+      "count": 1,
+      "totalBytes": 40
+    },
+    {
+      "name": "C++:GetEncryptLengthV2",
+      "count": 1,
+      "totalBytes": 38
+    },
+    {
+      "name": "C++:GetPrivateDataV1",
+      "count": 1,
+      "totalBytes": 36
+    },
+    {
+      "name": "C++:GetDecryptLengthV1",
+      "count": 1,
+      "totalBytes": 96
+    },
+    {
+      "name": "C++:DecryptDataV1",
+      "count": 1,
+      "totalBytes": 424
+    },
+    {
+      "name": "C++:DecryptHeaderV2",
+      "count": 1,
+      "totalBytes": 918
+    },
+    {
+      "name": "C++:GetPrivateDataV2",
+      "count": 1,
+      "totalBytes": 100
+    },
+    {
+      "name": "C++:DecryptDataV2",
+      "count": 1,
+      "totalBytes": 596
+    },
+    {
+      "name": "C++:GetDecryptLengthV2",
+      "count": 1,
+      "totalBytes": 96
+    },
+    {
+      "name": "C++:Random",
+      "count": 1,
+      "totalBytes": 8
+    },
+    {
+      "name": "C++:Srandom",
+      "count": 1,
+      "totalBytes": 14
+    },
+    {
+      "name": "C++:EncryptDataV1",
+      "count": 1,
+      "totalBytes": 540
+    },
+    {
+      "name": "C++:CreateHeaderV2",
+      "count": 1,
+      "totalBytes": 580
+    },
+    {
+      "name": "C++:EncryptDataV2",
+      "count": 1,
+      "totalBytes": 1064
+    },
+    {
+      "name": "C++:_ConvertFonts_KS2KSSM",
+      "count": 1,
+      "totalBytes": 276
+    },
+    {
+      "name": "C++:GrpFonts_GetFirstSrcY",
+      "count": 1,
+      "totalBytes": 84
+    },
+    {
+      "name": "C++:GrpFonts_GetMiddleSrcY",
+      "count": 1,
+      "totalBytes": 48
+    },
+    {
+      "name": "inflateInit",
+      "count": 1,
+      "totalBytes": 16
+    },
+    {
+      "name": "get",
+      "count": 1,
+      "totalBytes": 12
+    },
+    {
+      "name": "crc32",
+      "count": 1,
+      "totalBytes": 204
+    },
+    {
+      "name": "inflateInit2",
+      "count": 1,
+      "totalBytes": 168
+    },
+    {
+      "name": "adler32",
+      "count": 1,
+      "totalBytes": 116
+    }
+  ],
+  "rodata": {
+    "totalStrings": 1976,
+    "jniClassStrings": [
+      "(Ljava/lang/String;)V",
+      "()Ljava/lang/Object;",
+      "(Ljava/lang/String;)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;I)V",
+      "(Ljava/lang/String;)I",
+      "com/com2us/inotia3/normal/freefull/google/global/android/common/MainActivity",
+      "()Ljava/lang/String;",
+      "(Lcom/com2us/module/manager/ModuleManager$SERVER_STATE;)V",
+      "com/com2us/module/manager/ModuleManager$SERVER_STATE",
+      "Lcom/com2us/module/manager/ModuleManager$SERVER_STATE;",
+      "(Lcom/com2us/module/manager/ModuleManager$SERVER_STATE;Z)V",
+      "(Ljava/lang/String;I)V",
+      "(Ljava/lang/String;ILjava/lang/String;)V",
+      "(Ljava/lang/String;II)I",
+      "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I",
+      "(Ljava/lang/String;II)V",
+      "(Ljava/lang/String;III)V",
+      "(Ljava/lang/String;Ljava/lang/String)I",
+      "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;II)I",
+      "(Ljava/lang/String;Ljava/lang/String;II)I",
+      "(Ljava/lang/String;II)I",
+      "(Ljava/lang/String;I)I",
+      "(Ljava/lang/String;Ljava/lang/String;Z)I",
+      "com/com2us/peppermint/HubBridge",
+      "(Ljava/lang/String;Z)V",
+      "(Ljava/lang/String;Z)I",
+      "(Ljava/lang/String;IIII[I)I",
+      "com/com2us/wrapper/WrapperJinterface",
+      "com/com2us/wrapper/WrapperUserDefined",
+      "com/com2us/wrapper/WrapperStatistics",
+      "java/lang/String",
+      "([B)Ljava/lang/Object;",
+      "(Ljava/lang/String;)V",
+      "com/com2us/wrapper/HttpManager",
+      "(Ljava/lang/String;)I",
+      "(ILjava/lang/String;Ljava/lang/String;)I",
+      "(ILjava/lang/String;[BI)I",
+      "()Ljava/lang/String;",
+      "()Ljava/lang/Object;",
+      "()Ljava/lang/object;",
+      "(Ljava/lang/String;[IZ)Ljava/lang/Object;",
+      "(Ljava/lang/String;I[Ljava/lang/String;)V",
+      "(I)Ljava/lang/Object;",
+      "(Ljava/lang/Object;)Z",
+      "Landroid/content/ComponentName;",
+      "Ljava/lang/String;",
+      "(Lorg/apache/http/HttpEntity;)Ljava/lang/String;",
+      "(Ljava/lang/String;)Lorg/json/JSONArray;",
+      "(I)Ljava/lang/String;",
+      "([Ljava/lang/String;Ljava/lang/String;ZI)I",
+      "java/lang/String",
+      "(I[Ljava/lang/String;Ljava/lang/String;ZI)I",
+      "(Ljava/lang/String;)V",
+      "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V",
+      "(Ljava/lang/String;)I",
+      "Ljava/lang/String;"
+    ],
+    "jniSigStrings": [
+      "([B[B)V",
+      "(Ljava/lang/String;)V",
+      "()Ljava/lang/Object;",
+      "(Ljava/lang/String;)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/Object;",
+      "(Ljava/lang/String;Ljava/lang/String;I)V",
+      "(Z)V",
+      "(Ljava/lang/String;)I",
+      "(I)I",
+      "()Ljava/lang/String;",
+      "(I)V",
+      "(Ljava/lang/String;I)V",
+      "(Ljava/lang/String;ILjava/lang/String;)V",
+      "(Ljava/lang/String;II)I",
+      "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)I",
+      "(Ljava/lang/String;II)V",
+      "(Ljava/lang/String;III)V",
+      "(II)I",
+      "(Ljava/lang/String;Ljava/lang/String)I",
+      "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;II)I",
+      "(Ljava/lang/String;Ljava/lang/String;II)I",
+      "(Ljava/lang/String;I)I",
+      "(Ljava/lang/String;Ljava/lang/String;Z)I",
+      "(II)V",
+      "(Ljava/lang/String;Z)V",
+      "(B)V",
+      "(J)V",
+      "(IJJ)V",
+      "(Ljava/lang/String;Z)I",
+      "(IZ)I",
+      "(Z)I",
+      "(IIZ)V",
+      "([BII)I",
+      "(Ljava/lang/String;IIII[I)I",
+      "([BIIIII)I",
+      "()[F",
+      "([B)Ljava/lang/Object;",
+      "(III)V",
+      "(IIIIII)V",
+      "(ILjava/lang/String;Ljava/lang/String;)I",
+      "(I[BI)I",
+      "(ILjava/lang/String;[BI)I",
+      "(II[B)V",
+      "()Ljava/lang/object;",
+      "([B)V",
+      "([B)Z",
+      "([B[B)Z",
+      "([B)[B",
+      "(Ljava/lang/String;[IZ)Ljava/lang/Object;",
+      "(Ljava/lang/String;I[Ljava/lang/String;)V",
+      "(I[B)I",
+      "(I[I)I",
+      "(IIIIII)I",
+      "(I)Ljava/lang/Object;",
+      "(I)Ljava/util/List;",
+      "(Ljava/lang/Object;)Z",
+      "()Ljava/util/List;",
+      "(Lorg/apache/http/client/methods/HttpUriRequest;)Lorg/apache/http/HttpResponse;",
+      "()Lorg/apache/http/HttpEntity;",
+      "(Lorg/apache/http/HttpEntity;)Ljava/lang/String;",
+      "(Ljava/lang/String;)Lorg/json/JSONArray;",
+      "(I)Ljava/lang/String;",
+      "([Ljava/lang/String;Ljava/lang/String;ZI)I",
+      "(I[Ljava/lang/String;Ljava/lang/String;ZI)I",
+      "(Ljava/lang/String;ILjava/lang/String;Ljava/lang/String;)V"
+    ],
+    "assetStrings": [
+      "review.dat",
+      "UI3.png",
+      "worldmap.png",
+      "worldmap_focus.png",
+      "font.fnt",
+      "appinfo.dat",
+      "envinfo.dat",
+      "init.dat",
+      "game.dat",
+      "i_pack.dat",
+      "filetext.dat",
+      "memorytext_fr.dat",
+      "memorytext_jp.dat",
+      "memorytext_zhhant.dat",
+      "memorytext_zhhans.dat",
+      "memorytext.dat",
+      "memorytext_en.dat",
+      "langtype.dat",
+      "memorytext_e.dat",
+      "i_tile.dat",
+      "map.dat",
+      "i_mapfeature.dat",
+      "save%d.dat",
+      ".ogg",
+      "i_imgfont.dat",
+      "Googleplay.png",
+      "Default.png",
+      "portrait%d.png"
+    ]
+  }
+}

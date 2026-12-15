@@ -1,0 +1,25 @@
+# Proprietary game data & distribution bundle (user-supplied from legally owned APK)
+dist_bananaos/
+unpacked/
+preview/
+portmaster/inotia3/*.png
+*.so
+*.apk
+*.bin
+*.dat
+*.ogg
+*.sav
+*.png
+*.jpg
+*.ppm
+
+# Build outputs & runtime logs
+build_x86/
+build_asan/
+build_aarch64/
+engine/build-aarch64/
+engine/build*/
+*.log
+log.txt
+.DS_Store
+Thumbs.db
