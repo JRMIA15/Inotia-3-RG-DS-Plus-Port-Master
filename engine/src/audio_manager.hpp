@@ -1,6 +1,7 @@
 #pragma once
 
 #include <SDL_mixer.h>
+#include <list>
 #include <string>
 #include <unordered_map>
 
@@ -52,7 +53,12 @@ private:
     int loadErrLogCount_ = 0;
     std::unordered_map<int, Slot> slots_;
     std::unordered_map<std::string, Mix_Chunk*> chunkCache_;
+    std::list<std::string> chunkLru_;
     std::unordered_map<std::string, std::string> lowerFileIndex_;
+    static constexpr size_t kMaxCachedChunks = 48;
+
+    void touchChunkLru(const std::string& path);
+    void evictChunkCacheIfNeeded();
 
     bool openMixerWithFallback(int maxRetries);
     void tryDeferredReopen();

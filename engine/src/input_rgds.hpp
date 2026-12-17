@@ -35,8 +35,6 @@ struct InputState {
     bool btnStartPressed = false;
     bool btnSelectPressed = false;
 
-    bool prevMapPressed = false;
-    bool nextMapPressed = false;
     bool quitRequested = false;
 
     // Lower screen touch / stylus state (1024x768 logical space)

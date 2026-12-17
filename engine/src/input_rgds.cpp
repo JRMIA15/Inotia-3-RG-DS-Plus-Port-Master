@@ -103,7 +103,7 @@ void InputRgds::pollEvdevTouch(InputState& state) {
     bool changed = false;
     bool sawDown = false;
     bool sawUp = false;
-    while (true) {
+    for (int evCount = 0; evCount < 64; ++evCount) {
         ssize_t n = read(evdevFd_, &ev, sizeof(ev));
         if (n < static_cast<ssize_t>(sizeof(ev))) break;
 
@@ -230,8 +230,6 @@ void InputRgds::shutdown() {
 }
 
 void InputRgds::poll(const DualScreen& screen, InputState& state) {
-    state.prevMapPressed = false;
-    state.nextMapPressed = false;
     state.touchJustPressed = false;
     state.touchJustReleased = false;
 
@@ -280,8 +278,6 @@ void InputRgds::poll(const DualScreen& screen, InputState& state) {
             case SDL_KEYDOWN:
                 if (!ev.key.repeat) {
                     if (ev.key.keysym.sym == SDLK_ESCAPE) state.quitRequested = true;
-                    if (ev.key.keysym.sym == SDLK_q || ev.key.keysym.sym == SDLK_PAGEUP) state.prevMapPressed = true;
-                    if (ev.key.keysym.sym == SDLK_e || ev.key.keysym.sym == SDLK_PAGEDOWN) state.nextMapPressed = true;
                 }
                 break;
 

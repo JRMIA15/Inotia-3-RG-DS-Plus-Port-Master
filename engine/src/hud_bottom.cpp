@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 namespace inotia3 {
@@ -110,6 +111,47 @@ SDL_Rect deckSlotRect(int idx, int oy) {
     return {762 + idx * 60, oy + 598, 54, 42};
 }
 
+SDL_Rect cmdActionBtnRect(int idx, int oy) {
+    return {24 + idx * 120, oy + 368, 112, 54};
+}
+
+SDL_Rect deckSaveRect(int oy) { return {762, oy + 648, 74, 86}; }
+SDL_Rect deckLoadRect(int oy) { return {842, oy + 648, 74, 86}; }
+SDL_Rect deckDelRect(int oy) { return {922, oy + 648, 74, 86}; }
+
+void drawItemCountBadge(SDL_Renderer* ren, const SDL_Rect& socket, int itemCount) {
+    if (itemCount < 0) return;
+    char cntTxt[16];
+    if (itemCount > 999) {
+        std::snprintf(cntTxt, sizeof(cntTxt), "999+");
+    } else {
+        std::snprintf(cntTxt, sizeof(cntTxt), "x%d", itemCount);
+    }
+    const int scale = (std::strlen(cntTxt) <= 3) ? 2 : 1;
+    const int tw = BitmapText::measureWidth(cntTxt, scale);
+    const int th = 8 * scale;
+    const int padX = (scale == 2) ? 5 : 4;
+    const int padY = (scale == 2) ? 3 : 2;
+    const int bw = tw + padX * 2;
+    const int bh = th + padY * 2;
+    SDL_Rect pill{socket.x + socket.w - bw + 4, socket.y + socket.h - bh + 4, bw, bh};
+
+    const bool depleted = (itemCount == 0);
+    SDL_SetRenderDrawColor(ren, 10, 8, 6, 255);
+    SDL_Rect shadow{pill.x - 1, pill.y - 1, pill.w + 2, pill.h + 2};
+    SDL_RenderDrawRect(ren, &shadow);
+
+    SDL_SetRenderDrawColor(ren, depleted ? 62 : 18, depleted ? 20 : 14, depleted ? 20 : 11, 255);
+    SDL_RenderFillRect(ren, &pill);
+    SDL_SetRenderDrawColor(ren, depleted ? 236 : 156, depleted ? 92 : 206, depleted ? 82 : 134, 255);
+    SDL_RenderDrawRect(ren, &pill);
+
+    BitmapText::drawShadowed(ren, pill.x + padX, pill.y + padY, scale, cntTxt,
+                             depleted ? 255 : 250,
+                             depleted ? 168 : 244,
+                             depleted ? 156 : 226);
+}
+
 void drawSlotPill(SDL_Renderer* ren, const SDL_Rect& r, int idx, bool selected,
                   bool exists, bool pressed) {
     RgbaColor fill = pressed ? kColPressed : (selected ? kColHover : kColElevated);
@@ -166,8 +208,9 @@ void drawCooldownOverlay(SDL_Renderer* ren, const SDL_Rect& iconDst, const LiveS
         SDL_RenderFillRect(ren, &badge);
         SDL_SetRenderDrawColor(ren, 110, 175, 250, 230);
         SDL_RenderDrawRect(ren, &badge);
-        BitmapText::drawCenteredShadowed(ren, badge.x + badge.w / 2, badge.y + 2, 1, "MP", 170, 218, 255);
+        BitmapText::drawCenteredShadowed(ren, badge.x + badge.w / 2, badge.y + (badge.h - 8) / 2, 1, "MP", 170, 218, 255);
     }
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
 }
 
 bool hitRect(int x, int y, const SDL_Rect& r) {
@@ -272,6 +315,15 @@ void drawKeycapTag(SDL_Renderer* ren, int rightX, int y, const char* tag) {
 
 } // namespace
 
+void HudBottom::shutdown() {
+    if (bgCacheTex_) {
+        SDL_DestroyTexture(bgCacheTex_);
+        bgCacheTex_ = nullptr;
+    }
+    bgCacheRen_ = nullptr;
+    bgCacheReady_ = false;
+}
+
 bool HudBottom::tickVisualState(uint32_t nowMs, const LivePartyState& party) {
     bool changed = false;
     if (pressedId_ >= 0 && static_cast<int32_t>(nowMs - pressedUntilMs_) >= 0) {
@@ -302,7 +354,8 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
                                        BottomScreenMode mode, bool inGameplayField,
                                        bool inPauseMenu,
                                        int activeSaveSlot,
-                                       const std::array<bool, 4>& slotExists) {
+                                       const std::array<bool, 4>& slotExists,
+                                       const LivePartyState* party) {
     BottomHudAction out;
 
     const int tx = input.touchX;
@@ -353,6 +406,9 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
                 }
                 for (int i = 0; i < 8; ++i) {
                     if (hitRect(tx, ty, learnedSkillRect(i, 0))) {
+                        if (party && !party->learnedSkills[static_cast<size_t>(i)].learned) {
+                            return out;
+                        }
                         markPressed(kPressIdLearnedBase + i);
                         selectedSkillIdx_ = (selectedSkillIdx_ == i) ? -1 : i;
                         return out;
@@ -428,10 +484,10 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
     if (!input.touchDown && !input.touchJustPressed) return out;
 
     // Zone 1 4-button row across 472px
-    const SDL_Rect btnMap{24, 368, 112, 54};
-    const SDL_Rect btnMenu{144, 368, 112, 54};
-    const SDL_Rect btnBind{264, 368, 112, 54};
-    const SDL_Rect btnSpeed{384, 368, 112, 54};
+    const SDL_Rect btnMap = cmdActionBtnRect(0, 0);
+    const SDL_Rect btnMenu = cmdActionBtnRect(1, 0);
+    const SDL_Rect btnBind = cmdActionBtnRect(2, 0);
+    const SDL_Rect btnSpeed = cmdActionBtnRect(3, 0);
 
     if (input.touchJustPressed) {
         if (hitRect(tx, ty, btnMap)) { markPressed(kPressIdMap); out.openFullMap = true; return out; }
@@ -459,6 +515,9 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
 
         for (int i = 0; i < 3; ++i) {
             if (hitRect(tx, ty, partyCardRect(i, 0))) {
+                if (party && !party->members[static_cast<size_t>(i)].present) {
+                    return out;
+                }
                 markPressed(kPressIdPartyBase + i);
                 out.switchPartyIndex = i;
                 return out;
@@ -467,6 +526,9 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
 
         for (int i = 0; i < 6; ++i) {
             if (hitRect(tx, ty, skillBtnRect(i, 0))) {
+                if (!bindMode_ && party && !party->slots[static_cast<size_t>(i)].occupied) {
+                    return out;
+                }
                 markPressed(kPressIdSlotBase + i);
                 if (bindMode_) {
                     out.assignBindTarget = bindTarget_;
@@ -492,19 +554,16 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
                     return out;
                 }
             }
-            if (ty >= 648) {
-                int third = slBtn.w / 3;
-                if (tx < slBtn.x + third) {
-                    markPressed(kPressIdSave);
-                    deleteConfirmSlot_ = -1;
-                    out.quickSave = true;
-                } else if (tx < slBtn.x + third * 2) {
-                    markPressed(kPressIdLoad);
-                    deleteConfirmSlot_ = -1;
-                    out.quickLoad = true;
-                } else {
-                    handleDeleteTap(kPressIdDel);
-                }
+            if (hitRect(tx, ty, deckSaveRect(0))) {
+                markPressed(kPressIdSave);
+                deleteConfirmSlot_ = -1;
+                out.quickSave = true;
+            } else if (hitRect(tx, ty, deckLoadRect(0))) {
+                markPressed(kPressIdLoad);
+                deleteConfirmSlot_ = -1;
+                out.quickLoad = true;
+            } else if (hitRect(tx, ty, deckDelRect(0))) {
+                handleDeleteTap(kPressIdDel);
             }
             return out;
         }
@@ -525,46 +584,91 @@ BottomHudAction HudBottom::handleTouch(const InputState& input, const MapData& m
     return out;
 }
 
-void HudBottom::render(SDL_Renderer* ren,
-                       TileRenderer& tileRenderer, const MapData& map,
-                       const LivePartyState& party, const GameUiSnapshot& uiSnap,
-                       const ButtonSkillBindings& bindings, int wheelHoveredSlot,
-                       BottomScreenMode mode, int ffSpeed, bool dualWindow,
-                       const std::string& statusToast, const UiAssets* uiAssets,
-                       int activeSaveSlot, const std::array<bool, 4>& slotExists,
-                       bool isSkillEquip, bool inPauseMenu, bool screensSwapped) const {
-    if (!ren) return;
-    const int oy = dualWindow ? 0 : 768;
-    const int safeSlot = std::clamp(activeSaveSlot, 0, 3);
-    const bool delArmed = (deleteConfirmSlot_ == safeSlot);
-    const char* delLabel = delArmed ? "Sure?" : "Del";
-    const RgbaColor delFill = delArmed ? RgbaColor{128, 36, 36, 255} : RgbaColor{74, 34, 34, 255};
-
+void HudBottom::renderStaticChrome(SDL_Renderer* ren, int oy) const {
     SDL_Rect bg{0, oy, 1024, 768};
     SDL_SetRenderDrawColor(ren, kColBg.r, kColBg.g, kColBg.b, 255);
     SDL_RenderFillRect(ren, &bg);
+
+    // Subtle forged-leather horizontal grain across backdrop
+    SDL_SetRenderDrawColor(ren, kColBg.r + 3, kColBg.g + 2, kColBg.b + 2, 255);
+    for (int y = oy + 12; y < oy + 756; y += 6) {
+        SDL_RenderDrawLine(ren, 12, y, 1011, y);
+    }
+
     SDL_Rect outerTrim{8, oy + 8, 1008, 752};
     SDL_SetRenderDrawColor(ren, kColBrass.r, kColBrass.g, kColBrass.b, 255);
     SDL_RenderDrawRect(ren, &outerTrim);
     SDL_Rect innerTrim{10, oy + 10, 1004, 748};
     SDL_SetRenderDrawColor(ren, 74, 58, 40, 255);
     SDL_RenderDrawRect(ren, &innerTrim);
-    {
-        constexpr int kArm = 14;
-        SDL_SetRenderDrawColor(ren, kColGold.r, kColGold.g, kColGold.b, 255);
-        SDL_Rect c1{8, oy + 8, kArm, 2}; SDL_RenderFillRect(ren, &c1);
-        SDL_Rect c2{8, oy + 8, 2, kArm}; SDL_RenderFillRect(ren, &c2);
-        SDL_Rect c3{1016 - kArm, oy + 8, kArm, 2}; SDL_RenderFillRect(ren, &c3);
-        SDL_Rect c4{1014, oy + 8, 2, kArm}; SDL_RenderFillRect(ren, &c4);
-        SDL_Rect c5{8, oy + 758, kArm, 2}; SDL_RenderFillRect(ren, &c5);
-        SDL_Rect c6{8, oy + 760 - kArm, 2, kArm}; SDL_RenderFillRect(ren, &c6);
-        SDL_Rect c7{1016 - kArm, oy + 758, kArm, 2}; SDL_RenderFillRect(ren, &c7);
-        SDL_Rect c8{1014, oy + 760 - kArm, 2, kArm}; SDL_RenderFillRect(ren, &c8);
-        SDL_SetRenderDrawColor(ren, kColGoldHi.r, kColGoldHi.g, kColGoldHi.b, 255);
-        SDL_Rect s1{8, oy + 8, 2, 2}; SDL_RenderFillRect(ren, &s1);
-        SDL_Rect s2{1014, oy + 8, 2, 2}; SDL_RenderFillRect(ren, &s2);
-        SDL_Rect s3{8, oy + 758, 2, 2}; SDL_RenderFillRect(ren, &s3);
-        SDL_Rect s4{1014, oy + 758, 2, 2}; SDL_RenderFillRect(ren, &s4);
+
+    // Ornate Carnia gold corner filigree clasps
+    constexpr int kArm = 16;
+    SDL_SetRenderDrawColor(ren, kColGold.r, kColGold.g, kColGold.b, 255);
+    SDL_Rect c1{8, oy + 8, kArm, 2}; SDL_RenderFillRect(ren, &c1);
+    SDL_Rect c2{8, oy + 8, 2, kArm}; SDL_RenderFillRect(ren, &c2);
+    SDL_Rect c3{1016 - kArm, oy + 8, kArm, 2}; SDL_RenderFillRect(ren, &c3);
+    SDL_Rect c4{1014, oy + 8, 2, kArm}; SDL_RenderFillRect(ren, &c4);
+    SDL_Rect c5{8, oy + 758, kArm, 2}; SDL_RenderFillRect(ren, &c5);
+    SDL_Rect c6{8, oy + 760 - kArm, 2, kArm}; SDL_RenderFillRect(ren, &c6);
+    SDL_Rect c7{1016 - kArm, oy + 758, kArm, 2}; SDL_RenderFillRect(ren, &c7);
+    SDL_Rect c8{1014, oy + 760 - kArm, 2, kArm}; SDL_RenderFillRect(ren, &c8);
+    SDL_SetRenderDrawColor(ren, kColGoldHi.r, kColGoldHi.g, kColGoldHi.b, 255);
+    SDL_Rect s1{8, oy + 8, 2, 2}; SDL_RenderFillRect(ren, &s1);
+    SDL_Rect s2{1014, oy + 8, 2, 2}; SDL_RenderFillRect(ren, &s2);
+    SDL_Rect s3{8, oy + 758, 2, 2}; SDL_RenderFillRect(ren, &s3);
+    SDL_Rect s4{1014, oy + 758, 2, 2}; SDL_RenderFillRect(ren, &s4);
+}
+
+bool HudBottom::ensureStaticChromeCache(SDL_Renderer* ren) const {
+    if (bgCacheTex_ && bgCacheRen_ == ren && bgCacheReady_) {
+        return true;
+    }
+    SDL_RendererInfo info{};
+    if (SDL_GetRendererInfo(ren, &info) != 0 || (info.flags & SDL_RENDERER_TARGETTEXTURE) == 0) {
+        return false;
+    }
+    if (bgCacheRen_ != ren && bgCacheTex_) {
+        SDL_DestroyTexture(bgCacheTex_);
+        bgCacheTex_ = nullptr;
+    }
+    if (!bgCacheTex_) {
+        bgCacheTex_ = SDL_CreateTexture(ren, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_TARGET, 1024, 768);
+        if (!bgCacheTex_) return false;
+        bgCacheRen_ = ren;
+    }
+    SDL_Texture* prevTarget = SDL_GetRenderTarget(ren);
+    if (SDL_SetRenderTarget(ren, bgCacheTex_) != 0) {
+        return false;
+    }
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+    renderStaticChrome(ren, 0);
+    SDL_SetRenderTarget(ren, prevTarget);
+    bgCacheReady_ = true;
+    return true;
+}
+
+void HudBottom::render(SDL_Renderer* ren,
+                       TileRenderer& tileRenderer, const MapData& map,
+                       const LivePartyState& party, const GameUiSnapshot& uiSnap,
+                       const ButtonSkillBindings& bindings,
+                       BottomScreenMode mode, int ffSpeed, bool dualWindow,
+                       const std::string& statusToast, const UiAssets* uiAssets,
+                       int activeSaveSlot, const std::array<bool, 4>& slotExists,
+                       bool isSkillEquip, bool inPauseMenu, bool screensSwapped) const {
+    if (!ren) return;
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+    const int oy = dualWindow ? 0 : 768;
+    const int safeSlot = std::clamp(activeSaveSlot, 0, 3);
+    const bool delArmed = (deleteConfirmSlot_ == safeSlot);
+    const char* delLabel = delArmed ? "Sure?" : "Del";
+    const RgbaColor delFill = delArmed ? RgbaColor{128, 36, 36, 255} : RgbaColor{74, 34, 34, 255};
+
+    if (oy == 0 && ensureStaticChromeCache(ren)) {
+        SDL_Rect dst{0, 0, 1024, 768};
+        SDL_RenderCopy(ren, bgCacheTex_, nullptr, &dst);
+    } else {
+        renderStaticChrome(ren, oy);
     }
 
     auto drawSwappedPill = [&]() {
@@ -661,6 +765,7 @@ void HudBottom::render(SDL_Renderer* ren,
                                          ? std::string("Tap Slot 1-6 on Right to Bind")
                                          : (party.menuCharName.empty() ? std::string("Learned Skills (Tap to Select)")
                                                                        : party.menuCharName + " - Learned Skills");
+            if (learnedHdr.size() > 40) learnedHdr = learnedHdr.substr(0, 40);
             BitmapText::drawShadowed(ren, 38, oy + 102, 2, learnedHdr,
                                      kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
 
@@ -714,9 +819,13 @@ void HudBottom::render(SDL_Renderer* ren,
                 SDL_SetRenderDrawColor(ren, kColSocket.r, kColSocket.g, kColSocket.b, 255);
                 SDL_RenderFillRect(ren, &iconWell);
                 if (sl.occupied) {
+                    const bool iconDimmed = (sl.kind == 2u && sl.itemCount == 0);
                     if (uiAssets && sl.iconAtlasIdx >= 0) {
                         if (sl.kind == 1u) uiAssets->drawSkillIconByIndex(ren, sl.iconAtlasIdx, iconWell, false);
-                        else uiAssets->drawItemIcon(ren, sl.iconAtlasIdx, iconWell, false);
+                        else uiAssets->drawItemIcon(ren, sl.iconAtlasIdx, iconWell, iconDimmed);
+                    }
+                    if (sl.kind == 2u && sl.itemCount >= 0) {
+                        drawItemCountBadge(ren, iconWell, sl.itemCount);
                     }
                     drawWrappedLabelCentered(ren, card.x + card.w / 2, card.y + 106, 15,
                                              sl.label, kColText.r, kColText.g, kColText.b);
@@ -858,18 +967,20 @@ void HudBottom::render(SDL_Renderer* ren,
 
     char ffBtn[8];
     std::snprintf(ffBtn, sizeof(ffBtn), "%dx", std::clamp(ffSpeed, 1, 3));
-    drawButton(kPressIdMap, {24, oy + 368, 112, 54}, "Map", kColElevated);
-    drawButton(kPressIdMenu, {144, oy + 368, 112, 54}, "Menu", kColElevated);
-    drawButton(kPressIdBind, {264, oy + 368, 112, 54},
+    drawButton(kPressIdMap, cmdActionBtnRect(0, oy), "Map", kColElevated);
+    drawButton(kPressIdMenu, cmdActionBtnRect(1, oy), "Menu", kColElevated);
+    drawButton(kPressIdBind, cmdActionBtnRect(2, oy),
                bindMode_ ? "Done" : "Bind", bindMode_ ? kColHover : kColElevated, bindMode_);
-    drawButton(kPressIdSpeed, {384, oy + 368, 112, 54},
+    drawButton(kPressIdSpeed, cmdActionBtnRect(3, oy),
                ffBtn, ffSpeed > 1 ? kColHover : kColElevated, ffSpeed > 1);
 
     // Zone 2: Party Roster Cards
     BitmapText::drawShadowed(ren, 522, oy + 18, 2, "Party", kColGold.r, kColGold.g, kColGold.b);
-    std::string hint = "Tap or L2";
-    BitmapText::drawShadowed(ren, 998 - BitmapText::measureWidth(hint, 2), oy + 20, 2,
-                             hint, kColMuted.r, kColMuted.g, kColMuted.b);
+    if (!screensSwapped) {
+        std::string hint = "Tap or L2";
+        BitmapText::drawShadowed(ren, 998 - BitmapText::measureWidth(hint, 2), oy + 20, 2,
+                                 hint, kColMuted.r, kColMuted.g, kColMuted.b);
+    }
 
     for (int i = 0; i < 3; ++i) {
         const LivePartyMember& m = party.members[static_cast<size_t>(i)];
@@ -904,31 +1015,49 @@ void HudBottom::render(SDL_Renderer* ren,
         }
 
         const int rx = card.x + 90;
-        BitmapText::drawShadowed(ren, rx, card.y + 13, 2, m.name,
+        char lvTxt[16];
+        std::snprintf(lvTxt, sizeof(lvTxt), "Lv.%d", std::max(1, m.level));
+        const int lvW = BitmapText::measureWidth(lvTxt, 2) + 12;
+        const int lvX = card.x + card.w - (active ? 104 : 12) - lvW;
+
+        std::string dispName = m.name;
+        const int maxNameW = std::max(48, lvX - rx - 8);
+        while (!dispName.empty() && BitmapText::measureWidth(dispName, 2) > maxNameW) {
+            dispName.pop_back();
+        }
+        BitmapText::drawShadowed(ren, rx, card.y + 11, 2, dispName,
                                  active ? kColGoldHi.r : kColText.r,
                                  active ? kColGoldHi.g : kColText.g,
                                  active ? kColGoldHi.b : kColText.b);
 
+        SDL_Rect lvPill{lvX, card.y + 9, lvW, 20};
+        SDL_SetRenderDrawColor(ren, 36, 26, 16, 255);
+        SDL_RenderFillRect(ren, &lvPill);
+        SDL_SetRenderDrawColor(ren, kColGold.r, kColGold.g, kColGold.b, 255);
+        SDL_RenderDrawRect(ren, &lvPill);
+        BitmapText::drawCenteredShadowed(ren, lvPill.x + lvPill.w / 2, lvPill.y + 3, 2,
+                                         lvTxt, kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
+
         if (active) {
-            SDL_Rect leadPill{card.x + card.w - 98, card.y + 10, 86, 22};
+            SDL_Rect leadPill{card.x + card.w - 98, card.y + 9, 86, 20};
             SDL_SetRenderDrawColor(ren, 58, 44, 22, 255);
             SDL_RenderFillRect(ren, &leadPill);
             SDL_SetRenderDrawColor(ren, kColGold.r, kColGold.g, kColGold.b, 255);
             SDL_RenderDrawRect(ren, &leadPill);
-            BitmapText::drawCenteredShadowed(ren, leadPill.x + leadPill.w / 2, leadPill.y + 4, 2,
+            BitmapText::drawCenteredShadowed(ren, leadPill.x + leadPill.w / 2, leadPill.y + 3, 2,
                                              "Leader", kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
         }
 
-        const int barW = 220;
-        SDL_Rect hpBg{rx, card.y + 42, barW, 20};
+        const int barW = 194;
+        SDL_Rect hpBg{rx, card.y + 35, barW, 17};
         SDL_SetRenderDrawColor(ren, 40, 16, 16, 255);
         SDL_RenderFillRect(ren, &hpBg);
         int hpW = std::clamp((barW * m.hp) / std::max(1, m.maxHp), 0, barW);
         if (hpW > 0) {
-            SDL_Rect hpFill{rx, card.y + 42, hpW, 20};
+            SDL_Rect hpFill{rx, card.y + 35, hpW, 17};
             SDL_SetRenderDrawColor(ren, critical ? 232 : 196, critical ? 54 : 52, critical ? 54 : 48, 255);
             SDL_RenderFillRect(ren, &hpFill);
-            SDL_Rect hpHi{rx, card.y + 43, hpW, 3};
+            SDL_Rect hpHi{rx, card.y + 36, hpW, 2};
             SDL_SetRenderDrawColor(ren, 245, 118, 108, 255);
             SDL_RenderFillRect(ren, &hpHi);
         }
@@ -936,20 +1065,23 @@ void HudBottom::render(SDL_Renderer* ren,
         SDL_RenderDrawRect(ren, &hpBg);
         char hpTxt[32];
         std::snprintf(hpTxt, sizeof(hpTxt), "HP %d/%d", m.hp, m.maxHp);
-        BitmapText::drawShadowed(ren, rx + barW + 12, card.y + 44, 2, hpTxt,
+        if (std::strlen(hpTxt) > 14) {
+            std::snprintf(hpTxt, sizeof(hpTxt), "%d/%d", m.hp, m.maxHp);
+        }
+        BitmapText::drawShadowed(ren, rx + barW + 10, card.y + 36, 2, hpTxt,
                                  critical ? kColDanger.r : kColText.r,
                                  critical ? kColDanger.g : kColText.g,
                                  critical ? kColDanger.b : kColText.b);
 
-        SDL_Rect mpBg{rx, card.y + 70, barW, 18};
+        SDL_Rect mpBg{rx, card.y + 56, barW, 15};
         SDL_SetRenderDrawColor(ren, 16, 24, 44, 255);
         SDL_RenderFillRect(ren, &mpBg);
         int mpW = std::clamp((barW * m.mp) / std::max(1, m.maxMp), 0, barW);
         if (mpW > 0) {
-            SDL_Rect mpFill{rx, card.y + 70, mpW, 18};
+            SDL_Rect mpFill{rx, card.y + 56, mpW, 15};
             SDL_SetRenderDrawColor(ren, 58, 122, 212, 255);
             SDL_RenderFillRect(ren, &mpFill);
-            SDL_Rect mpHi{rx, card.y + 71, mpW, 3};
+            SDL_Rect mpHi{rx, card.y + 57, mpW, 2};
             SDL_SetRenderDrawColor(ren, 120, 178, 248, 255);
             SDL_RenderFillRect(ren, &mpHi);
         }
@@ -957,7 +1089,47 @@ void HudBottom::render(SDL_Renderer* ren,
         SDL_RenderDrawRect(ren, &mpBg);
         char mpTxt[32];
         std::snprintf(mpTxt, sizeof(mpTxt), "MP %d/%d", m.mp, m.maxMp);
-        BitmapText::drawShadowed(ren, rx + barW + 12, card.y + 71, 2, mpTxt, 188, 218, 250);
+        if (std::strlen(mpTxt) > 14) {
+            std::snprintf(mpTxt, sizeof(mpTxt), "%d/%d", m.mp, m.maxMp);
+        }
+        BitmapText::drawShadowed(ren, rx + barW + 10, card.y + 56, 2, mpTxt, 188, 218, 250);
+
+        SDL_Rect expBg{rx, card.y + 76, barW, 14};
+        SDL_SetRenderDrawColor(ren, 34, 24, 12, 255);
+        SDL_RenderFillRect(ren, &expBg);
+        int expInnerW = barW - 2;
+        int expW = 0;
+        if (m.nextExp > 0u) {
+            expW = static_cast<int>((static_cast<uint64_t>(m.exp) * static_cast<uint64_t>(expInnerW)) / m.nextExp);
+        } else if (m.expPercent >= 100) {
+            expW = expInnerW;
+        }
+        expW = std::clamp(expW, 0, expInnerW);
+        if (expW > 0) {
+            SDL_Rect expFill{rx + 1, card.y + 77, expW, 12};
+            SDL_SetRenderDrawColor(ren, 217, 155, 38, 255);
+            SDL_RenderFillRect(ren, &expFill);
+            SDL_Rect expHi{rx + 1, card.y + 77, expW, 2};
+            SDL_SetRenderDrawColor(ren, 248, 214, 108, 255);
+            SDL_RenderFillRect(ren, &expHi);
+            SDL_Rect expLo{rx + 1, card.y + 87, expW, 2};
+            SDL_SetRenderDrawColor(ren, 142, 94, 18, 255);
+            SDL_RenderFillRect(ren, &expLo);
+        }
+        SDL_SetRenderDrawColor(ren, 42, 32, 24, 255);
+        for (int q = 1; q <= 3; ++q) {
+            int qx = rx + (barW * q) / 4;
+            SDL_RenderDrawLine(ren, qx, card.y + 77, qx, card.y + 88);
+        }
+        SDL_SetRenderDrawColor(ren, kColBrass.r, kColBrass.g, kColBrass.b, 255);
+        SDL_RenderDrawRect(ren, &expBg);
+        char expTxt[24];
+        if (m.nextExp == 0u && m.level > 0) {
+            std::snprintf(expTxt, sizeof(expTxt), "EXP MAX");
+        } else {
+            std::snprintf(expTxt, sizeof(expTxt), "EXP %d%%", std::clamp(m.expPercent, 0, 100));
+        }
+        BitmapText::drawShadowed(ren, rx + barW + 10, card.y + 76, 2, expTxt, 242, 210, 139);
     }
 
     if (bindMode_) {
@@ -967,9 +1139,9 @@ void HudBottom::render(SDL_Renderer* ren,
             drawButton(kPressIdBindBase + b, bindPillRect(b, oy), kBtnNames[b],
                        sel ? kColHover : kColElevated, sel);
         }
-        BitmapText::drawShadowed(ren, 26, oy + 428, 2,
-                                 "Tap Slot 1-6 below to bind selected button",
-                                 kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
+        BitmapText::drawCenteredShadowed(ren, 260, oy + 425, 2,
+                                         "Tap Slot 1-6 to bind",
+                                         kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
     } else if (!statusToast.empty()) {
         SDL_Rect toastBox{520, oy + 388, 480, 42};
         drawBevelFrame(ren, toastBox, kColHudHdr, true, false);
@@ -977,26 +1149,33 @@ void HudBottom::render(SDL_Renderer* ren,
                                          statusToast, kColGoldHi.r, kColGoldHi.g, kColGoldHi.b);
     }
 
+    // Carved horizontal divider between Info/Party top half and Action Deck bottom half
+    SDL_SetRenderDrawColor(ren, 54, 42, 30, 255);
+    SDL_RenderDrawLine(ren, 24, oy + 438, 999, oy + 438);
+    SDL_SetRenderDrawColor(ren, kColGold.r, kColGold.g, kColGold.b, 255);
+    SDL_Rect midGem{509, oy + 435, 6, 6};
+    SDL_RenderFillRect(ren, &midGem);
+
     // Zone 3: 6 Live Shortcut Cards + Page Toggle + Quick Save/Load
     for (int i = 0; i < 6; ++i) {
         const LiveShortcutSlot& slot = party.slots[static_cast<size_t>(i)];
         SDL_Rect r = skillBtnRect(i, oy);
-        bool hovered = (i == wheelHoveredSlot);
         bool pressed = (pressedId_ == kPressIdSlotBase + i);
 
-        RgbaColor cardFill = pressed ? kColPressed : (hovered ? kColHover : kColSurface);
-        drawBevelFrame(ren, r, cardFill, hovered || bindMode_, pressed, false);
+        RgbaColor cardFill = pressed ? kColPressed : kColSurface;
+        drawBevelFrame(ren, r, cardFill, bindMode_, pressed, false);
 
         SDL_Rect socket{r.x + 12, r.y + 18, 68, 68};
-        drawBevelFrame(ren, socket, kColSocket, hovered && slot.occupied, false, false);
+        drawBevelFrame(ren, socket, kColSocket, false, false, false);
 
         bool drewIcon = false;
         SDL_Rect iconDst{socket.x + 6, socket.y + 6, 56, 56};
+        const bool iconDimmed = (slot.kind == 2 && slot.itemCount == 0);
         if (slot.occupied && uiAssets && slot.iconAtlasIdx >= 0) {
             if (slot.kind == 1) {
                 drewIcon = uiAssets->drawSkillIconByIndex(ren, slot.iconAtlasIdx, iconDst, false);
             } else {
-                drewIcon = uiAssets->drawItemIcon(ren, slot.iconAtlasIdx, iconDst, false);
+                drewIcon = uiAssets->drawItemIcon(ren, slot.iconAtlasIdx, iconDst, iconDimmed);
             }
         }
         if (!drewIcon) {
@@ -1009,6 +1188,9 @@ void HudBottom::render(SDL_Renderer* ren,
                                              std::to_string(i + 1), kColText.r, kColText.g, kColText.b);
         }
         drawCooldownOverlay(ren, iconDst, slot, 2);
+        if (slot.occupied && slot.kind == 2 && slot.itemCount >= 0) {
+            drawItemCountBadge(ren, socket, slot.itemCount);
+        }
 
         SDL_Rect numChip{r.x + 10, r.y + 14, 22, 22};
         SDL_SetRenderDrawColor(ren, kColHudHdr.r, kColHudHdr.g, kColHudHdr.b, 255);
@@ -1041,10 +1223,11 @@ void HudBottom::render(SDL_Renderer* ren,
             BitmapText::drawShadowed(ren, r.x + 90, r.y + 44, 2, line2, kColMuted.r, kColMuted.g, kColMuted.b);
         }
 
-        const char* catTxt = !slot.occupied ? "Empty" : (slot.kind == 1 ? "Skill" : "Item");
-        uint8_t cr = !slot.occupied ? kColDimText.r : (slot.kind == 1 ? kColGold.r : 138);
-        uint8_t cg = !slot.occupied ? kColDimText.g : (slot.kind == 1 ? kColGold.g : 214);
-        uint8_t cb = !slot.occupied ? kColDimText.b : (slot.kind == 1 ? kColGold.b : 122);
+        const char* catTxt = !slot.occupied ? "Empty"
+                           : (slot.kind == 1 ? "Skill" : (slot.itemCount == 0 ? "Out" : "Item"));
+        uint8_t cr = !slot.occupied ? kColDimText.r : (slot.kind == 1 ? kColGold.r : (slot.itemCount == 0 ? kColDanger.r : 138));
+        uint8_t cg = !slot.occupied ? kColDimText.g : (slot.kind == 1 ? kColGold.g : (slot.itemCount == 0 ? kColDanger.g : 214));
+        uint8_t cb = !slot.occupied ? kColDimText.b : (slot.kind == 1 ? kColGold.b : (slot.itemCount == 0 ? kColDanger.b : 122));
         BitmapText::drawShadowed(ren, r.x + 16, r.y + 102, 2, catTxt, cr, cg, cb);
 
         int keyRight = r.x + r.w - 10;
@@ -1064,10 +1247,9 @@ void HudBottom::render(SDL_Renderer* ren,
     // Slot 6: Shortcut Page Toggle
     {
         SDL_Rect r = skillBtnRect(6, oy);
-        bool hovered = (wheelHoveredSlot == 6);
         bool pressed = (pressedId_ == kPressIdSlotBase + 6);
         bool pageB = (party.shortcutPage >= 6);
-        drawBevelFrame(ren, r, pressed ? kColPressed : (hovered ? kColHover : kColElevated), hovered, pressed, true);
+        drawBevelFrame(ren, r, pressed ? kColPressed : kColElevated, false, pressed, true);
 
         BitmapText::drawCenteredShadowed(ren, r.x + r.w / 2, r.y + 24, 2, "Skill Set",
                                          kColMuted.r, kColMuted.g, kColMuted.b);
@@ -1092,14 +1274,11 @@ void HudBottom::render(SDL_Renderer* ren,
             drawSlotPill(ren, deckSlotRect(s, oy), s, s == safeSlot,
                          slotExists[static_cast<size_t>(s)], pressedId_ == kPressIdSaveSlotBase + s);
         }
-        SDL_Rect r = skillBtnRect(7, oy);
-        SDL_Rect rSave{r.x, oy + 648, 74, 86};
-        SDL_Rect rLoad{r.x + 80, oy + 648, 74, 86};
-        SDL_Rect rDel{r.x + 160, oy + 648, 74, 86};
-        drawButton(kPressIdSave, rSave, "Save", {38, 60, 44, 255});
-        drawButton(kPressIdLoad, rLoad, "Load", {62, 48, 30, 255});
-        drawButton(kPressIdDel, rDel, delLabel, delFill, delArmed);
+        drawButton(kPressIdSave, deckSaveRect(oy), "Save", {38, 60, 44, 255});
+        drawButton(kPressIdLoad, deckLoadRect(oy), "Load", {62, 48, 30, 255});
+        drawButton(kPressIdDel, deckDelRect(oy), delLabel, delFill, delArmed);
     }
+    drawSwappedPill();
 }
 
 } // namespace inotia3

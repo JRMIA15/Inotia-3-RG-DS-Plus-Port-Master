@@ -119,14 +119,16 @@ int main(int argc, char** argv) {
         rt.cpu->writeU8(symBar + 1u * 12u, 1u);
         rt.cpu->writeU16(symBar + 1u * 12u + 4u, 15u);
         rt.cpu->writeU16(symBar + 1u * 12u + 6u, 1u);
-        // Slot 2: item id=6 (Healing Potion M), item icon=101
+        // Slot 2: item id=6 (Healing Potion M), item icon=101, count=12
         rt.cpu->writeU8(symBar + 2u * 12u, 2u);
         rt.cpu->writeU16(symBar + 2u * 12u + 4u, 6u);
         rt.cpu->writeU16(symBar + 2u * 12u + 6u, 101u);
-        // Slot 5: item id=9 (Mana Potion S), item icon=104
+        rt.cpu->writeU32(symBar + 2u * 12u + 8u, 12u);
+        // Slot 5: item id=9 (Mana Potion S), item icon=104, count=0 (depleted)
         rt.cpu->writeU8(symBar + 5u * 12u, 2u);
         rt.cpu->writeU16(symBar + 5u * 12u + 4u, 9u);
         rt.cpu->writeU16(symBar + 5u * 12u + 6u, 104u);
+        rt.cpu->writeU32(symBar + 5u * 12u + 8u, 0u);
     }
 
     GameDatabase db;
@@ -137,6 +139,12 @@ int main(int argc, char** argv) {
 
     // Simulate active cooldown on Slot 0 & low-MP on Slot 1 for visual verification
     LivePartyState previewParty = party.state();
+    if (previewParty.members[0].present && previewParty.members[0].level <= 0) {
+        previewParty.members[0].level = 5;
+        previewParty.members[0].exp = 320;
+        previewParty.members[0].nextExp = 500;
+        previewParty.members[0].expPercent = 64;
+    }
     previewParty.slots[0].cooldownRatio = 0.62f;
     previewParty.slots[0].cooldownRemainingSec = 4.2f;
     previewParty.slots[1].lowMp = true;
@@ -160,7 +168,7 @@ int main(int argc, char** argv) {
 
     GameUiSnapshot uiSnap = rt.readGameUiSnapshot();
     hudBottom.render(botRen, tileRenderer, party.currentMap(), previewParty,
-                     uiSnap, bindings, -1, BottomScreenMode::CommandDeck, 1,
+                     uiSnap, bindings, BottomScreenMode::CommandDeck, 1,
                      true, "", &uiAssets, 0, previewSlotsExist, false, false);
     writeSurfacePpm(outDir + "/ui_verify_bottom_deck.ppm", botSurf);
 
@@ -169,7 +177,7 @@ int main(int argc, char** argv) {
 
     // Lightweight Cutscene Control Deck preview (zero mirroring, 4-slot Quick Save + Del)
     hudBottom.render(botRen, tileRenderer, party.currentMap(), previewParty,
-                     uiSnap, bindings, -1, BottomScreenMode::CutsceneDeck, 2,
+                     uiSnap, bindings, BottomScreenMode::CutsceneDeck, 2,
                      true, "Speed: 2x", &uiAssets, 1, previewSlotsExist, false, false);
     writeSurfacePpm(outDir + "/ui_verify_cutscene_deck.ppm", botSurf);
 
@@ -178,7 +186,7 @@ int main(int argc, char** argv) {
     pauseSnap.inGameplayField = false;
     pauseSnap.gameState = 5;
     hudBottom.render(botRen, tileRenderer, party.currentMap(), previewParty,
-                     pauseSnap, bindings, -1, BottomScreenMode::MenuDeck, 1,
+                     pauseSnap, bindings, BottomScreenMode::MenuDeck, 1,
                      true, "Saved Slot 2", &uiAssets, 1, previewSlotsExist, true, true);
     writeSurfacePpm(outDir + "/ui_verify_pause_menu.ppm", botSurf);
 
@@ -188,10 +196,11 @@ int main(int argc, char** argv) {
     consoleSnap.inGameplayField = false;
     consoleSnap.popupActive = true;
     hudBottom.render(botRen, tileRenderer, party.currentMap(), previewParty,
-                     consoleSnap, bindings, -1, BottomScreenMode::MenuDeck, 1,
+                     consoleSnap, bindings, BottomScreenMode::MenuDeck, 1,
                      true, "", &uiAssets, 1, previewSlotsExist, false, false);
     writeSurfacePpm(outDir + "/ui_verify_console_deck.ppm", botSurf);
 
+    hudBottom.shutdown();
     uiAssets.shutdown();
     tileRenderer.shutdown();
     SDL_DestroyRenderer(botRen);

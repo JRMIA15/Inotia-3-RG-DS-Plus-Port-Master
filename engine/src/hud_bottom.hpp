@@ -49,11 +49,15 @@ struct BottomHudAction {
 /// 1024x768 Bottom Touchscreen: Command Deck, Cutscene Deck, and Pause/Menu Deck (zero mirroring).
 class HudBottom {
 public:
+    ~HudBottom() { shutdown(); }
+    void shutdown();
+
     BottomHudAction handleTouch(const InputState& input, const MapData& map,
                                 BottomScreenMode mode, bool inGameplayField = true,
                                 bool inPauseMenu = false,
                                 int activeSaveSlot = 0,
-                                const std::array<bool, 4>& slotExists = {});
+                                const std::array<bool, 4>& slotExists = {},
+                                const LivePartyState* party = nullptr);
 
     /// Updates transient pressed flash and critical HP blink phase; returns true when redraw needed.
     bool tickVisualState(uint32_t nowMs, const LivePartyState& party);
@@ -61,7 +65,7 @@ public:
     void render(SDL_Renderer* ren,
                 TileRenderer& tileRenderer, const MapData& map,
                 const LivePartyState& party, const GameUiSnapshot& uiSnap,
-                const ButtonSkillBindings& bindings, int wheelHoveredSlot,
+                const ButtonSkillBindings& bindings,
                 BottomScreenMode mode, int ffSpeed, bool dualWindow,
                 const std::string& statusToast, const UiAssets* uiAssets = nullptr,
                 int activeSaveSlot = 0,
@@ -73,6 +77,9 @@ public:
     bool isBindMode() const { return bindMode_; }
     int bindTarget() const { return bindTarget_; }
     int selectedSkillIdx() const { return selectedSkillIdx_; }
+    int pressedId() const { return pressedId_; }
+    int deleteConfirmSlot() const { return deleteConfirmSlot_; }
+    bool critBlinkOn() const { return critBlinkOn_; }
     void clearSelectedSkill() { selectedSkillIdx_ = -1; }
 
 private:
@@ -84,6 +91,12 @@ private:
     int pressedId_ = -1;
     uint32_t pressedUntilMs_ = 0;
     bool critBlinkOn_ = false;
+    mutable SDL_Texture* bgCacheTex_ = nullptr;
+    mutable SDL_Renderer* bgCacheRen_ = nullptr;
+    mutable bool bgCacheReady_ = false;
+
+    void renderStaticChrome(SDL_Renderer* ren, int oy) const;
+    bool ensureStaticChromeCache(SDL_Renderer* ren) const;
 };
 
 } // namespace inotia3

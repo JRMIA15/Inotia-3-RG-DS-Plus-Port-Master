@@ -42,7 +42,9 @@ void PartySystem::resetTracking() {
     nameQueried_ = {false, false, false};
     cachedMaxHp_ = {0, 0, 0};
     cachedMaxMp_ = {0, 0, 0};
+    cachedLevel_ = {0, 0, 0};
     attrRefreshCounter_ = 0;
+    cachedActionCoolTime_.clear();
     lastSkillQueryPtr_ = 0;
     state_.learnedSkills = {};
 }
@@ -66,6 +68,7 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
         syms_.PLAYER_nShortcutIndex = hooks.sym("PLAYER_nShortcutIndex");
         syms_.CHAR_GetAttr = hooks.sym("CHAR_GetAttr");
         syms_.CHAR_GetName = hooks.sym("CHAR_GetName");
+        syms_.CHAR_GetNextExperience = hooks.sym("CHAR_GetNextExperience");
         syms_.g_nGlobalCoolTimeCount = hooks.sym("g_nGlobalCoolTimeCount");
         syms_.SHORTCUT_GetState = hooks.sym("SHORTCUT_GetState");
         syms_.CHAR_GetActionCoolTime = hooks.sym("CHAR_GetActionCoolTime");
@@ -91,7 +94,10 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
     state_.activeIndex = 0;
 
     static const char* kDefaultRoleName[3] = {"Hero", "Merc 2", "Merc 3"};
-    const bool refreshAttrsNow = forceRefreshSkills || ((attrRefreshCounter_++ & 7u) == 0u);
+    if (forceRefreshSkills) {
+        cachedActionCoolTime_.clear();
+    }
+    const bool refreshAttrsNow = forceRefreshSkills || ((attrRefreshCounter_++ & 15u) == 0u);
     for (int i = 0; i < 3; ++i) {
         const size_t si = static_cast<size_t>(i);
         LivePartyMember& m = state_.members[si];
@@ -109,8 +115,10 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
             nameQueried_[si] = false;
             cachedMaxHp_[si] = 0;
             cachedMaxMp_[si] = 0;
+            cachedLevel_[si] = 0;
             m.name = kDefaultRoleName[i];
             m.hp = 0; m.maxHp = 1; m.mp = 0; m.maxMp = 1;
+            m.level = 0; m.exp = 0; m.nextExp = 0; m.expPercent = 0;
             m.portraitIdx = i;
             m.worldX = 0; m.worldY = 0;
             continue;
@@ -126,6 +134,26 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
             nameQueried_[si] = false;
             cachedMaxHp_[si] = 0;
             cachedMaxMp_[si] = 0;
+            cachedLevel_[si] = 0;
+        }
+
+        // Verified from CHAR_SetLevel / CHAR_GetExperience / CHAR_GetNextExperience:
+        // level = *(uint8_t*)(pChar + 0x0c), exp = *(uint32_t*)(pChar + 0x218), nextExp = *(uint32_t*)(pChar + 0x21c).
+        int curLv = static_cast<int>(cpu.readU8(pChar + 0x0cu));
+        bool levelChanged = (curLv != cachedLevel_[si]);
+        m.level = curLv;
+        uint32_t curExp = cpu.readU32(pChar + 0x218u);
+        uint32_t rawNextExp = cpu.readU32(pChar + 0x21cu);
+        if (rawNextExp == 0u && curLv > 0 && syms_.CHAR_GetNextExperience != 0u) {
+            int32_t calc = rt.cpu->callFunction(syms_.CHAR_GetNextExperience, {pChar});
+            if (calc > 0) rawNextExp = static_cast<uint32_t>(calc);
+        }
+        m.exp = curExp;
+        m.nextExp = rawNextExp;
+        if (rawNextExp > 0u) {
+            m.expPercent = std::clamp(static_cast<int>((static_cast<uint64_t>(curExp) * 100ULL) / rawNextExp), 0, 100);
+        } else {
+            m.expPercent = (curLv > 0 && curExp > 0u) ? 100 : 0;
         }
 
         // Verified from PARTY_AddHPMP @ 0x0990ac:
@@ -134,12 +162,13 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
         int curHp = std::max(0, cpu.readS32(pChar + 0x17cu));
         int curMp = std::max(0, cpu.readS32(pChar + 0x180u));
         uint32_t symGetAttr = syms_.CHAR_GetAttr;
-        if (refreshAttrsNow || cachedMaxHp_[si] <= 0 || cachedMaxMp_[si] <= 0) {
+        if (refreshAttrsNow || levelChanged || cachedMaxHp_[si] <= 0 || cachedMaxMp_[si] <= 0) {
             int rawMaxHp = (symGetAttr && pChar) ? rt.cpu->callFunction(symGetAttr, {pChar, 0x15u}) : 0;
             int rawMaxMp = (symGetAttr && pChar) ? rt.cpu->callFunction(symGetAttr, {pChar, 0x16u}) : 0;
             if (rawMaxHp > 0) cachedMaxHp_[si] = rawMaxHp;
             if (rawMaxMp > 0) cachedMaxMp_[si] = rawMaxMp;
         }
+        cachedLevel_[si] = curLv;
         m.maxHp = (cachedMaxHp_[si] > 0) ? std::max(cachedMaxHp_[si], curHp) : std::max(1, curHp);
         m.maxMp = (cachedMaxMp_[si] > 0) ? std::max(cachedMaxMp_[si], curMp) : std::max(1, curMp);
         m.hp = std::clamp(curHp, 0, m.maxHp);
@@ -219,6 +248,7 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
         s.cooldownRemainingSec = 0.0f;
         s.lowMp = false;
         s.disabled = false;
+        s.itemCount = -1;
         if (!symBar) {
             s.occupied = false;
             s.kind = 0;
@@ -261,16 +291,23 @@ void PartySystem::syncFromRuntime(const Inotia3HleRuntime& rt, const GameDatabas
                     uint32_t coolEnd = cpu.readU32(pAction + 8u);
                     if (coolEnd > curTick) {
                         uint32_t rem = coolEnd - curTick;
-                        int32_t total = (symGetCoolTime && skillCharPtr)
-                                            ? rt.cpu->callFunction(symGetCoolTime, {skillCharPtr, pAction})
-                                            : 0;
+                        uint64_t ctKey = (static_cast<uint64_t>(skillCharPtr) << 32) | static_cast<uint64_t>(pAction);
+                        int32_t total = 0;
+                        auto ctit = cachedActionCoolTime_.find(ctKey);
+                        if (ctit != cachedActionCoolTime_.end() && ctit->second.coolEnd == coolEnd) {
+                            total = ctit->second.total;
+                        } else if (symGetCoolTime && skillCharPtr) {
+                            total = rt.cpu->callFunction(symGetCoolTime, {skillCharPtr, pAction});
+                            if (total > 0) cachedActionCoolTime_[ctKey] = CachedCoolTime{coolEnd, total};
+                        }
                         if (total <= 0) total = static_cast<int32_t>(rem);
                         s.cooldownRatio = std::clamp(static_cast<float>(rem) / static_cast<float>(total), 0.0f, 1.0f);
                         s.cooldownRemainingSec = static_cast<float>(rem) * 0.066f;
                     }
                 }
             } else {
-                // Verified in PLAYER_PutShortcut / UI_SHORTCUT_Draw: kind==2 is ITEM, +6 is item sheet index (0..449)
+                // Verified in PLAYER_PutShortcut / UI_SHORTCUT_Draw: kind==2 is ITEM, +6 is item sheet index (0..449), +8 is item count
+                s.itemCount = std::clamp(cpu.readS32(addr + 8u), 0, 9999);
                 const std::string& nm = db.itemName(rawId);
                 s.label = nm.empty() ? ("Item #" + std::to_string(rawId)) : nm;
                 s.iconAtlasIdx = (rawIcon < 450u) ? static_cast<int16_t>(rawIcon)

@@ -29,6 +29,7 @@ struct LiveShortcutSlot {
     uint8_t kind = 0; // 0=empty, 1=skill, 2=item/potion
     uint16_t itemOrActId = 0;
     int16_t iconAtlasIdx = -1; // kind==1 -> Skill sheet idx (0..95); kind==2 -> Item sheet idx (0..449)
+    int itemCount = -1;        // -1 for empty/skill, 0..9999 for item
     std::string label;
     float cooldownRatio = 0.0f;        // 0.0 = ready, 1.0 = just cast
     float cooldownRemainingSec = 0.0f; // remaining seconds
@@ -48,6 +49,10 @@ struct LivePartyMember {
     int maxHp = 1;
     int mp = 0;
     int maxMp = 1;
+    int level = 0;
+    uint32_t exp = 0;
+    uint32_t nextExp = 0;
+    int expPercent = 0;
     int portraitIdx = 0;
     int worldX = 0;
     int worldY = 0;
@@ -90,8 +95,14 @@ private:
     std::array<bool, 3> nameQueried_{false, false, false};
     std::array<int, 3> cachedMaxHp_{0, 0, 0};
     std::array<int, 3> cachedMaxMp_{0, 0, 0};
+    std::array<int, 3> cachedLevel_{0, 0, 0};
     uint32_t attrRefreshCounter_ = 0;
     std::unordered_map<uint16_t, std::string> skillNamesByActId_;
+    struct CachedCoolTime {
+        uint32_t coolEnd = 0;
+        int32_t total = 0;
+    };
+    std::unordered_map<uint64_t, CachedCoolTime> cachedActionCoolTime_;
     uint32_t lastSkillQueryPtr_ = 0;
 
     struct CachedSyms {
@@ -109,6 +120,7 @@ private:
         uint32_t PLAYER_nShortcutIndex = 0;
         uint32_t CHAR_GetAttr = 0;
         uint32_t CHAR_GetName = 0;
+        uint32_t CHAR_GetNextExperience = 0;
         uint32_t g_nGlobalCoolTimeCount = 0;
         uint32_t SHORTCUT_GetState = 0;
         uint32_t CHAR_GetActionCoolTime = 0;

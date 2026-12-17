@@ -92,6 +92,7 @@ private:
     Mat4 cachedMvp_{};
     bool mvpDirty_ = true;
     std::vector<uint16_t> indexScratch_;
+    std::vector<uint8_t> texSubScratch_;
     std::unordered_map<std::string, TrapHandler> fnMap_;
 
     std::vector<Mat4>& currentStack();

@@ -116,12 +116,22 @@ void decodePixelsToRgba(const uint8_t* src,
     size_t count = static_cast<size_t>(std::max(0, width)) * static_cast<size_t>(std::max(0, height));
     size_t needed = count * 4u;
     out.resize(needed);
-    if (count == 0 || !src) return;
+    if (count == 0) return;
+    if (!src) {
+        std::memset(out.data(), 0, needed);
+        return;
+    }
+    auto zeroTailBytes = [&](size_t writtenBytes) {
+        if (writtenBytes < needed) {
+            std::memset(out.data() + writtenBytes, 0, needed - writtenBytes);
+        }
+    };
 
     if (type == GL_UNSIGNED_BYTE) {
         if (format == GL_RGBA) {
             size_t n = std::min(needed, srcLen);
             std::memcpy(out.data(), src, n);
+            zeroTailBytes(n);
             return;
         }
         if (format == GL_RGB) {
@@ -132,6 +142,7 @@ void decodePixelsToRgba(const uint8_t* src,
                 out[i * 4 + 2] = src[i * 3 + 2];
                 out[i * 4 + 3] = 255u;
             }
+            zeroTailBytes(lim * 4u);
             return;
         }
         if (format == GL_ALPHA) {
@@ -142,6 +153,7 @@ void decodePixelsToRgba(const uint8_t* src,
                 out[i * 4 + 2] = 255u;
                 out[i * 4 + 3] = src[i];
             }
+            zeroTailBytes(lim * 4u);
             return;
         }
         if (format == GL_LUMINANCE) {
@@ -153,6 +165,7 @@ void decodePixelsToRgba(const uint8_t* src,
                 out[i * 4 + 2] = l;
                 out[i * 4 + 3] = 255u;
             }
+            zeroTailBytes(lim * 4u);
             return;
         }
         if (format == GL_LUMINANCE_ALPHA) {
@@ -164,6 +177,7 @@ void decodePixelsToRgba(const uint8_t* src,
                 out[i * 4 + 2] = l;
                 out[i * 4 + 3] = src[i * 2 + 1];
             }
+            zeroTailBytes(lim * 4u);
             return;
         }
     }
@@ -187,6 +201,7 @@ void decodePixelsToRgba(const uint8_t* src,
             uint16_t p = static_cast<uint16_t>(src[j]) | (static_cast<uint16_t>(src[j + 1]) << 8);
             std::memcpy(&out[i * 4], &kRgb565Lut[p], 4);
         }
+        zeroTailBytes(lim * 4u);
         return;
     }
 
@@ -199,6 +214,7 @@ void decodePixelsToRgba(const uint8_t* src,
             out[i * 4 + 2] = static_cast<uint8_t>(((p >> 4) & 0xfu) * 17u);
             out[i * 4 + 3] = static_cast<uint8_t>((p & 0xfu) * 17u);
         }
+        zeroTailBytes(lim * 4u);
         return;
     }
 
@@ -214,8 +230,10 @@ void decodePixelsToRgba(const uint8_t* src,
             out[i * 4 + 2] = static_cast<uint8_t>((b << 3) | (b >> 2));
             out[i * 4 + 3] = (p & 1u) ? 255u : 0u;
         }
+        zeroTailBytes(lim * 4u);
         return;
     }
+    zeroTailBytes(0u);
 }
 
 Gles1Hle::Gles1Hle(ArmCpu& cpu, int w, int h)
@@ -1208,15 +1226,14 @@ void Gles1Hle::registerAllSymbols() {
             if (xoff == 0 && yoff == 0 && w == it->second.width && h == it->second.height) {
                 decodePixelsToRgba(&c.mem[pixelsPtr], avail, w, h, format, type, it->second.rgba);
             } else {
-                std::vector<uint8_t> sub;
-                decodePixelsToRgba(&c.mem[pixelsPtr], avail, w, h, format, type, sub);
+                decodePixelsToRgba(&c.mem[pixelsPtr], avail, w, h, format, type, texSubScratch_);
                 for (int row = 0; row < h; ++row) {
                     int dy = yoff + row;
                     if (dy < 0 || dy >= it->second.height) continue;
                     int copyCols = std::min(w, it->second.width - std::max(0, xoff));
                     if (copyCols > 0 && xoff >= 0) {
                         std::memcpy(&it->second.rgba[static_cast<size_t>(dy * it->second.width + xoff) * 4u],
-                                    &sub[static_cast<size_t>(row * w) * 4u],
+                                    &texSubScratch_[static_cast<size_t>(row * w) * 4u],
                                     static_cast<size_t>(copyCols) * 4u);
                     }
                 }

@@ -354,19 +354,16 @@ uint64_t computeBottomHudHash(const inotia3::LivePartyState& p,
                               int bindTarget,
                               int selSkill,
                               bool inPauseMenu,
-                              bool screensSwapped) {
+                              bool screensSwapped,
+                              int pressedId,
+                              int delConfirmSlot,
+                              bool critBlinkOn,
+                              int minimapScale) {
     uint64_t h = 14695981039346656037ULL;
     auto mix = [&](uint64_t v) { h ^= v; h *= 1099511628211ULL; };
     mix(static_cast<uint64_t>(mode));
     mix(static_cast<uint64_t>(ffSpeed));
     mix(static_cast<uint64_t>(activeSaveSlot));
-    mix(static_cast<uint64_t>(p.partySize));
-    mix(static_cast<uint64_t>(p.activeIndex));
-    mix(static_cast<uint64_t>(p.menuCharIndex));
-    mix(static_cast<uint64_t>(p.mapId));
-    mix(static_cast<uint64_t>(p.camX));
-    mix(static_cast<uint64_t>(p.camY));
-    mix(static_cast<uint64_t>(p.shortcutPage));
     mix(static_cast<uint64_t>(ui.gameState));
     mix(static_cast<uint64_t>(ui.popupActive));
     mix(static_cast<uint64_t>(ui.inSkillEquip));
@@ -375,27 +372,54 @@ uint64_t computeBottomHudHash(const inotia3::LivePartyState& p,
     mix(static_cast<uint64_t>(bindMode));
     mix(static_cast<uint64_t>(bindTarget));
     mix(static_cast<uint64_t>(selSkill));
+    mix(static_cast<uint64_t>(pressedId));
+    mix(static_cast<uint64_t>(delConfirmSlot));
+    mix(critBlinkOn ? 1ULL : 0ULL);
     mix(static_cast<uint64_t>(b.slotForX | (b.slotForY << 4) | (b.slotForR2 << 8)));
     for (bool ex : slotExists) mix(ex ? 1ULL : 0ULL);
     for (unsigned char c : toast) mix(c);
-    for (const auto& m : p.members) {
-        mix(m.present ? 1ULL : 0ULL);
-        if (!m.present) continue;
-        mix(static_cast<uint64_t>(m.hp));
-        mix(static_cast<uint64_t>(m.maxHp));
-        mix(static_cast<uint64_t>(m.mp));
-        mix(static_cast<uint64_t>(m.maxMp));
-        mix(static_cast<uint64_t>(m.worldX / 16));
-        mix(static_cast<uint64_t>(m.worldY / 16));
-    }
-    for (const auto& sl : p.slots) {
-        mix(static_cast<uint64_t>(sl.occupied) | (static_cast<uint64_t>(sl.kind) << 1) |
-            (static_cast<uint64_t>(sl.itemOrActId) << 4) |
-            (static_cast<uint64_t>(static_cast<int>(sl.cooldownRemainingSec * 10.0f)) << 20));
-    }
-    for (const auto& ls : p.learnedSkills) {
-        mix(static_cast<uint64_t>(ls.learned) | (static_cast<uint64_t>(ls.actId) << 1) |
-            (static_cast<uint64_t>(ls.level) << 17));
+
+    if (mode == inotia3::BottomScreenMode::CommandDeck) {
+        mix(static_cast<uint64_t>(p.partySize));
+        mix(static_cast<uint64_t>(p.activeIndex));
+        mix(static_cast<uint64_t>(p.mapId));
+        mix(static_cast<uint64_t>((p.camX * minimapScale) / 16));
+        mix(static_cast<uint64_t>((p.camY * minimapScale) / 16));
+        mix(static_cast<uint64_t>(p.shortcutPage));
+        for (const auto& m : p.members) {
+            mix(m.present ? 1ULL : 0ULL);
+            if (!m.present) continue;
+            mix(static_cast<uint64_t>(m.hp));
+            mix(static_cast<uint64_t>(m.maxHp));
+            mix(static_cast<uint64_t>(m.mp));
+            mix(static_cast<uint64_t>(m.maxMp));
+            mix(static_cast<uint64_t>(m.level));
+            mix(static_cast<uint64_t>(m.exp));
+            mix(static_cast<uint64_t>(m.nextExp));
+            mix(static_cast<uint64_t>(m.expPercent));
+            mix(static_cast<uint64_t>(m.worldX / 16));
+            mix(static_cast<uint64_t>(m.worldY / 16));
+        }
+        for (const auto& sl : p.slots) {
+            mix(static_cast<uint64_t>(sl.occupied) | (static_cast<uint64_t>(sl.kind) << 1) |
+                (static_cast<uint64_t>(sl.itemOrActId) << 4) |
+                (static_cast<uint64_t>(sl.lowMp ? 1 : 0) << 20) |
+                (static_cast<uint64_t>(sl.disabled ? 1 : 0) << 21) |
+                (static_cast<uint64_t>(static_cast<int>(sl.cooldownRemainingSec * 10.0f)) << 22));
+            mix(static_cast<uint64_t>(sl.itemCount + 1));
+        }
+    } else if (mode == inotia3::BottomScreenMode::MenuDeck && inPauseMenu) {
+        mix(static_cast<uint64_t>(p.menuCharIndex));
+        mix(static_cast<uint64_t>(p.shortcutPage));
+        for (const auto& sl : p.slots) {
+            mix(static_cast<uint64_t>(sl.occupied) | (static_cast<uint64_t>(sl.kind) << 1) |
+                (static_cast<uint64_t>(sl.itemOrActId) << 4));
+            mix(static_cast<uint64_t>(sl.itemCount + 1));
+        }
+        for (const auto& ls : p.learnedSkills) {
+            mix(static_cast<uint64_t>(ls.learned) | (static_cast<uint64_t>(ls.actId) << 1) |
+                (static_cast<uint64_t>(ls.level) << 17));
+        }
     }
     return h;
 }
@@ -510,6 +534,7 @@ int main(int argc, char** argv) {
     float deckRefreshAccumMs = 0.0f;
     GameUiSnapshot uiSnap;
     uint64_t prevBotHudHash = 0;
+    uint64_t prevTopHudHash = 0;
     bool firstFrame = true;
     int exitCode = 0;
 
@@ -809,7 +834,7 @@ int main(int argc, char** argv) {
                 int prevSelSkill = hudBottom.selectedSkillIdx();
                 BottomHudAction hudAct = hudBottom.handleTouch(state, party.currentMap(), bottomMode,
                                                                uiSnap.inGameplayField, inPauseMenu,
-                                                               activeSaveSlot, slotExists);
+                                                               activeSaveSlot, slotExists, &party.state());
                 if (hudBottom.isBindMode() != prevBindMode || hudBottom.bindTarget() != prevBindTgt ||
                     hudBottom.selectedSkillIdx() != prevSelSkill) {
                     hudStateChanged = true;
@@ -983,14 +1008,47 @@ int main(int argc, char** argv) {
             }
 
             if (botDirty) {
+                const auto& curMap = party.currentMap();
+                int mmScale = 1;
+                if (curMap.width > 0 && curMap.height > 0) {
+                    mmScale = std::clamp(std::min(452 / static_cast<int>(curMap.width),
+                                                  288 / static_cast<int>(curMap.height)), 1, 8);
+                }
                 uint64_t curBotHash = computeBottomHudHash(
                     party.state(), uiSnap, bindings, bottomMode, ffSpeed, activeSaveSlot, slotExists,
                     statusToast, hudBottom.isBindMode(), hudBottom.bindTarget(),
-                    hudBottom.selectedSkillIdx(), inPauseMenu, screensSwapped);
+                    hudBottom.selectedSkillIdx(), inPauseMenu, screensSwapped,
+                    hudBottom.pressedId(), hudBottom.deleteConfirmSlot(), hudBottom.critBlinkOn(),
+                    mmScale);
                 if (!firstFrame && !pauseTransition && !hudStateChanged && curBotHash == prevBotHudHash) {
                     botDirty = false;
                 } else {
                     prevBotHudHash = curBotHash;
+                }
+            }
+
+            TopHudOverlay topHud{};
+            if (uiSnap.inGameplayField && party.state().partySize > 0) {
+                const auto& leader = party.state().members[static_cast<size_t>(party.state().activeIndex)];
+                if (leader.present) {
+                    topHud.active = true;
+                    topHud.level = leader.level;
+                    topHud.exp = leader.exp;
+                    topHud.nextExp = leader.nextExp;
+                    topHud.expPercent = leader.expPercent;
+                    topHud.name = leader.name;
+                }
+            }
+            {
+                uint64_t th = topHud.active
+                    ? (14695981039346656037ULL ^
+                       (static_cast<uint64_t>(topHud.level) << 40) ^
+                       (static_cast<uint64_t>(topHud.exp) << 8) ^
+                       static_cast<uint64_t>(topHud.expPercent))
+                    : 1ULL;
+                if (th != prevTopHudHash) {
+                    prevTopHudHash = th;
+                    topDirty = true;
                 }
             }
 
@@ -1006,12 +1064,13 @@ int main(int argc, char** argv) {
 
                 if (botDirty) {
                     hudBottom.render(screen.bottomRenderer(), tileRenderer, party.currentMap(),
-                                     party.state(), uiSnap, bindings, -1,
+                                     party.state(), uiSnap, bindings,
                                      bottomMode, ffSpeed, true, statusToast, &uiAssets,
                                      activeSaveSlot, slotExists, uiSnap.inSkillEquip, inPauseMenu, screensSwapped);
                 }
 
-                screen.present(topDirty, botDirty, directTopPtr, cursorOv.active ? &cursorOv : nullptr);
+                screen.present(topDirty, botDirty, directTopPtr,
+                               cursorOv.active ? &cursorOv : nullptr, &topHud);
             } else {
                 SDL_UpdateTexture(gameTexTop, nullptr, hle.gles->framebuffer.data(), DualScreen::kGameW * 4);
                 screen.beginFrame(true, true);
@@ -1021,6 +1080,39 @@ int main(int argc, char** argv) {
                 SDL_Rect vp{0, screensSwapped ? DualScreen::kGameH : 0, DualScreen::kGameW, DualScreen::kGameH};
                 SDL_RenderSetViewport(top, &vp);
                 SDL_RenderCopy(top, gameTexTop, nullptr, nullptr);
+                if (topHud.active) {
+                    SDL_Rect strip{0, DualScreen::kGameH - 13, DualScreen::kGameW, 13};
+                    SDL_SetRenderDrawColor(top, 26, 20, 15, 255);
+                    SDL_RenderFillRect(top, &strip);
+                    SDL_SetRenderDrawColor(top, 158, 132, 96, 255);
+                    SDL_RenderDrawLine(top, 0, strip.y, DualScreen::kGameW - 1, strip.y);
+                    char lvBuf[20];
+                    std::snprintf(lvBuf, sizeof(lvBuf), "LV.%d", std::max(1, topHud.level));
+                    BitmapText::drawShadowed(top, 6, strip.y + 3, 1, lvBuf, 255, 228, 136);
+                    char expBuf[24];
+                    if (topHud.nextExp == 0u && topHud.level > 0) std::snprintf(expBuf, sizeof(expBuf), "EXP MAX");
+                    else std::snprintf(expBuf, sizeof(expBuf), "EXP %d%%", std::clamp(topHud.expPercent, 0, 100));
+                    int ew = BitmapText::measureWidth(expBuf, 1);
+                    BitmapText::drawShadowed(top, DualScreen::kGameW - 6 - ew, strip.y + 3, 1, expBuf, 245, 236, 216);
+                    int bx = 6 + BitmapText::measureWidth(lvBuf, 1) + 8;
+                    int bw = (DualScreen::kGameW - 6 - ew - 8) - bx;
+                    if (bw >= 40) {
+                        SDL_Rect bg{bx, strip.y + 3, bw, 7};
+                        SDL_SetRenderDrawColor(top, 18, 13, 10, 255);
+                        SDL_RenderFillRect(top, &bg);
+                        int fw = (topHud.nextExp > 0u)
+                            ? static_cast<int>((static_cast<uint64_t>(topHud.exp) * static_cast<uint64_t>(bw - 2)) / topHud.nextExp)
+                            : ((topHud.expPercent >= 100) ? (bw - 2) : 0);
+                        fw = std::clamp(fw, 0, bw - 2);
+                        if (fw > 0) {
+                            SDL_Rect fl{bx + 1, strip.y + 4, fw, 5};
+                            SDL_SetRenderDrawColor(top, 217, 155, 38, 255);
+                            SDL_RenderFillRect(top, &fl);
+                        }
+                        SDL_SetRenderDrawColor(top, 158, 132, 96, 255);
+                        SDL_RenderDrawRect(top, &bg);
+                    }
+                }
                 if (!uiSnap.inGameplayField) {
                     menuCursor.renderFocusBox(top, now);
                 }
@@ -1029,7 +1121,7 @@ int main(int argc, char** argv) {
                 SDL_RenderSetViewport(bot, nullptr);
                 SDL_RenderSetLogicalSize(bot, DualScreen::kScreenW, DualScreen::kScreenH * 2);
                 hudBottom.render(bot, tileRenderer, party.currentMap(), party.state(),
-                                 uiSnap, bindings, -1, bottomMode, ffSpeed, screensSwapped, statusToast,
+                                 uiSnap, bindings, bottomMode, ffSpeed, screensSwapped, statusToast,
                                  &uiAssets, activeSaveSlot, slotExists, uiSnap.inSkillEquip, inPauseMenu, screensSwapped);
                 SDL_RenderSetLogicalSize(top, DualScreen::kGameW, DualScreen::kGameH * 2);
 
@@ -1044,6 +1136,8 @@ int main(int argc, char** argv) {
                 if (frameMs < targetMs) SDL_Delay(targetMs - frameMs);
             } else if (!screen.vsyncEnabled() || menuCursor.isAnimating()) {
                 if (frameMs < 16u) SDL_Delay(16u - frameMs);
+            } else if (frameMs < 4u) {
+                SDL_Delay(1u);
             }
         }
     } catch (const std::exception& e) {
@@ -1052,6 +1146,7 @@ int main(int argc, char** argv) {
     }
 
     if (gameTexTop) SDL_DestroyTexture(gameTexTop);
+    hudBottom.shutdown();
     uiAssets.shutdown();
     tileRenderer.shutdown();
     audio.shutdown();

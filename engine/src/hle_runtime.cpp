@@ -364,18 +364,35 @@ bool Inotia3HleRuntime::saveStateToFile(const std::string& path) const {
         return false;
     }
 
-    std::ofstream ofs(path, std::ios::binary | std::ios::trunc);
-    if (!ofs) return false;
-    constexpr uint32_t kMagic = 0x49335353u; // "I3SS"
-    constexpr uint32_t kVer = 4u;
-    uint32_t rawSize = static_cast<uint32_t>(raw.size());
-    uint32_t compSize = static_cast<uint32_t>(compBound);
-    ofs.write(reinterpret_cast<const char*>(&kMagic), 4);
-    ofs.write(reinterpret_cast<const char*>(&kVer), 4);
-    ofs.write(reinterpret_cast<const char*>(&rawSize), 4);
-    ofs.write(reinterpret_cast<const char*>(&compSize), 4);
-    ofs.write(reinterpret_cast<const char*>(comp.data()), compSize);
-    return static_cast<bool>(ofs);
+    std::filesystem::path dst(path);
+    std::filesystem::path tmp(path + ".tmp");
+    bool wroteTmp = false;
+    {
+        std::ofstream ofs(tmp, std::ios::binary | std::ios::trunc);
+        if (ofs) {
+            constexpr uint32_t kMagic = 0x49335353u; // "I3SS"
+            constexpr uint32_t kVer = 4u;
+            uint32_t rawSize = static_cast<uint32_t>(raw.size());
+            uint32_t compSize = static_cast<uint32_t>(compBound);
+            ofs.write(reinterpret_cast<const char*>(&kMagic), 4);
+            ofs.write(reinterpret_cast<const char*>(&kVer), 4);
+            ofs.write(reinterpret_cast<const char*>(&rawSize), 4);
+            ofs.write(reinterpret_cast<const char*>(&compSize), 4);
+            ofs.write(reinterpret_cast<const char*>(comp.data()), compSize);
+            ofs.flush();
+            wroteTmp = static_cast<bool>(ofs);
+        }
+    }
+    if (!wroteTmp) {
+        std::filesystem::remove(tmp, ec);
+        return false;
+    }
+    std::filesystem::rename(tmp, dst, ec);
+    if (ec) {
+        std::filesystem::remove(tmp, ec);
+        return false;
+    }
+    return true;
 }
 
 bool Inotia3HleRuntime::loadStateFromFile(const std::string& path) {

@@ -1,8 +1,10 @@
 #include "dual_screen.hpp"
+#include "bitmap_text.hpp"
 
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -206,6 +208,231 @@ void paintRpgBezelXrgb(uint8_t* dstBase, uint32_t pitch, int w, int h,
     }
 }
 
+uint64_t computeTopHudOverlayHash(const TopHudOverlay* ov) {
+    if (!ov || !ov->active) return 1ULL;
+    uint64_t h = 14695981039346656037ULL;
+    auto mix = [&](uint64_t v) { h ^= v; h *= 1099511628211ULL; };
+    mix(1ULL);
+    mix(static_cast<uint64_t>(ov->level));
+    mix(static_cast<uint64_t>(ov->exp));
+    mix(static_cast<uint64_t>(ov->nextExp));
+    mix(static_cast<uint64_t>(ov->expPercent));
+    for (unsigned char c : ov->name) mix(c);
+    return (h == 0ULL) ? 2ULL : h;
+}
+
+void drawTextXrgb(uint8_t* dstBase, uint32_t pitch, int dstW, int dstH,
+                  int x, int y, int scale, const std::string& text,
+                  uint32_t argb, bool shadowed = true) {
+    if (!dstBase || text.empty() || scale <= 0) return;
+    auto drawPass = [&](int ox, int oy, uint32_t col) {
+        int cx = x + ox;
+        for (char ch : text) {
+            const uint8_t* cols = BitmapText::glyphColumns(ch);
+            for (int c = 0; c < 5; ++c) {
+                uint8_t bits = cols[c];
+                if (bits == 0) continue;
+                int px0 = cx + c * scale;
+                for (int r = 0; r < 8; ++r) {
+                    if (((bits >> r) & 1u) == 0u) continue;
+                    int py0 = y + oy + r * scale;
+                    for (int sy = 0; sy < scale; ++sy) {
+                        int py = py0 + sy;
+                        if (py < 0 || py >= dstH) continue;
+                        uint32_t* row = reinterpret_cast<uint32_t*>(dstBase + static_cast<size_t>(py) * pitch);
+                        for (int sx = 0; sx < scale; ++sx) {
+                            int px = px0 + sx;
+                            if (px >= 0 && px < dstW) row[px] = col;
+                        }
+                    }
+                }
+            }
+            cx += 6 * scale;
+        }
+    };
+    if (shadowed) {
+        int off = std::max(1, scale);
+        drawPass(off, off, 0xff0a0705u);
+    }
+    drawPass(0, 0, argb);
+}
+
+bool topHudUsesBezel(int h, int vpY, int vpH) {
+    const int botStart = vpY + vpH + 2;
+    const int botAvail = h - botStart - 4;
+    return botAvail >= 16;
+}
+
+void paintTopHudBezelXrgb(uint8_t* dstBase, uint32_t pitch, int w, int h,
+                          int vpX, int vpY, int vpW, int vpH,
+                          const TopHudOverlay* ov) {
+    if (!dstBase || w <= 0 || h <= 0) return;
+    auto fillRect = [&](int x, int y, int rw, int rh, uint32_t argb) {
+        int x0 = std::max(0, x);
+        int y0 = std::max(0, y);
+        int x1 = std::min(w, x + rw);
+        int y1 = std::min(h, y + rh);
+        for (int py = y0; py < y1; ++py) {
+            uint32_t* row = reinterpret_cast<uint32_t*>(dstBase + static_cast<size_t>(py) * pitch);
+            for (int px = x0; px < x1; ++px) row[px] = argb;
+        }
+    };
+    auto drawRect = [&](int x, int y, int rw, int rh, uint32_t argb) {
+        if (rw <= 0 || rh <= 0) return;
+        fillRect(x, y, rw, 1, argb);
+        fillRect(x, y + rh - 1, rw, 1, argb);
+        fillRect(x, y, 1, rh, argb);
+        fillRect(x + rw - 1, y, 1, rh, argb);
+    };
+
+    constexpr uint32_t kOak      = 0xff2a2018u;
+    constexpr uint32_t kDarkLine = 0xff4a3a28u;
+    constexpr uint32_t kStripBg  = 0xff231a13u;
+    constexpr uint32_t kIron     = 0xff120d0au;
+    constexpr uint32_t kBronze   = 0xff9e8460u;
+    constexpr uint32_t kGold     = 0xffd99b26u;
+    constexpr uint32_t kGoldHi   = 0xffffe488u;
+    constexpr uint32_t kGoldLo   = 0xff8c5d12u;
+    constexpr uint32_t kText     = 0xfff5ecd8u;
+
+    const int botStart = vpY + vpH + 2;
+    const int botAvail = h - botStart - 4;
+
+    if (botAvail >= 16) {
+        const int stripX = std::max(8, vpX);
+        const int stripW = std::min(w - 16, vpW);
+        const int stripH = std::min(22, botAvail);
+        const int stripY = botStart + (botAvail - stripH) / 2;
+
+        if (!ov || !ov->active) {
+            if (vpX >= 3 && vpY >= 3) {
+                fillRect(vpX - 3, vpY + vpH + 2, vpW + 6, 1, kBronze);
+            }
+            fillRect(6, vpY + vpH + 3, w - 12, 1, 0xff18120du);
+            int oakH = std::max(0, h - (vpY + vpH + 10));
+            fillRect(6, vpY + vpH + 4, w - 12, oakH, kOak);
+            fillRect(6, h - 6, w - 12, 1, kDarkLine);
+            fillRect(6, h - 5, w - 12, 1, 0xff18120du);
+            if (oakH >= 7) {
+                int midX = w / 2;
+                int botMidY = vpY + vpH + 4 + oakH / 2;
+                fillRect(24, botMidY, midX - 44, 1, kDarkLine);
+                fillRect(midX + 20, botMidY, w - midX - 44, 1, kDarkLine);
+                fillRect(midX - 3, botMidY - 1, 7, 3, 0xffd6a23eu);
+                fillRect(midX - 1, botMidY - 3, 3, 7, 0xffd6a23eu);
+                fillRect(midX - 1, botMidY - 1, 3, 3, kGoldHi);
+            }
+            return;
+        }
+
+        fillRect(stripX, stripY, stripW, stripH, kStripBg);
+        fillRect(stripX, stripY, stripW, 1, kIron);
+        fillRect(stripX, stripY + stripH - 1, stripW, 1, kIron);
+        fillRect(stripX, stripY + 1, 3, stripH - 2, kBronze);
+        fillRect(stripX + stripW - 3, stripY + 1, 3, stripH - 2, kBronze);
+
+        const int scale = (stripH >= 18) ? 2 : 1;
+        const int textY = stripY + std::max(1, (stripH - 7 * scale) / 2);
+
+        char lvBuf[24];
+        std::snprintf(lvBuf, sizeof(lvBuf), "LV.%d", std::max(1, ov->level));
+        std::string lvStr(lvBuf);
+        std::string heroName = ov->name.size() > 10 ? ov->name.substr(0, 10) : ov->name;
+        int lvX = stripX + 10;
+        drawTextXrgb(dstBase, pitch, w, h, lvX, textY, scale, lvStr, kGoldHi, true);
+        int nameX = lvX + BitmapText::measureWidth(lvStr, scale) + 8 * scale;
+        if (!heroName.empty()) {
+            drawTextXrgb(dstBase, pitch, w, h, nameX, textY, scale, heroName, kText, true);
+            nameX += BitmapText::measureWidth(heroName, scale);
+        }
+
+        char expBuf[48];
+        if (ov->nextExp > 0u) {
+            std::snprintf(expBuf, sizeof(expBuf), "EXP %d%% (%u/%u)",
+                          std::clamp(ov->expPercent, 0, 100), ov->exp, ov->nextExp);
+        } else if (ov->level > 0) {
+            std::snprintf(expBuf, sizeof(expBuf), "EXP MAX");
+        } else {
+            std::snprintf(expBuf, sizeof(expBuf), "EXP 0%%");
+        }
+        std::string expStr(expBuf);
+        int expW = BitmapText::measureWidth(expStr, scale);
+        if (nameX + 160 + expW > stripX + stripW - 10) {
+            std::snprintf(expBuf, sizeof(expBuf), "EXP %d%%", std::clamp(ov->expPercent, 0, 100));
+            expStr = expBuf;
+            expW = BitmapText::measureWidth(expStr, scale);
+        }
+        int expX = stripX + stripW - 10 - expW;
+        drawTextXrgb(dstBase, pitch, w, h, expX, textY, scale, expStr, kText, true);
+
+        int barX = nameX + 14;
+        int barR = expX - 14;
+        int barW = barR - barX;
+        if (barW >= 80) {
+            int barH = (stripH >= 19) ? 12 : 10;
+            int barY = stripY + (stripH - barH) / 2;
+            fillRect(barX, barY, barW, barH, kIron);
+            int innerW = std::max(0, barW - 2);
+            int fillW = 0;
+            if (ov->nextExp > 0u) {
+                fillW = static_cast<int>((static_cast<uint64_t>(ov->exp) * static_cast<uint64_t>(innerW)) / ov->nextExp);
+            } else if (ov->expPercent >= 100) {
+                fillW = innerW;
+            }
+            fillW = std::clamp(fillW, 0, innerW);
+            if (fillW > 0) {
+                fillRect(barX + 1, barY + 1, fillW, barH - 2, kGold);
+                fillRect(barX + 1, barY + 1, fillW, 2, kGoldHi);
+                if (barH >= 8) {
+                    fillRect(barX + 1, barY + barH - 2, fillW, 1, kGoldLo);
+                }
+            }
+            for (int q = 1; q <= 3; ++q) {
+                int qx = barX + (barW * q) / 4;
+                fillRect(qx, barY + 1, 1, barH - 2, 0xff2a2018u);
+            }
+            drawRect(barX, barY, barW, barH, kBronze);
+        }
+    } else if (ov && ov->active) {
+        const int pillW = std::min(w - 32, 640);
+        const int pillH = 20;
+        const int pillX = (w - pillW) / 2;
+        const int pillY = h - pillH - 4;
+        fillRect(pillX, pillY, pillW, pillH, kStripBg);
+        drawRect(pillX, pillY, pillW, pillH, kBronze);
+        char lvBuf[24];
+        std::snprintf(lvBuf, sizeof(lvBuf), "LV.%d", std::max(1, ov->level));
+        drawTextXrgb(dstBase, pitch, w, h, pillX + 8, pillY + 3, 2, lvBuf, kGoldHi, true);
+        char expBuf[24];
+        std::snprintf(expBuf, sizeof(expBuf), "EXP %d%%", std::clamp(ov->expPercent, 0, 100));
+        int expW = BitmapText::measureWidth(expBuf, 2);
+        drawTextXrgb(dstBase, pitch, w, h, pillX + pillW - 8 - expW, pillY + 3, 2, expBuf, kText, true);
+        int barX = pillX + 8 + BitmapText::measureWidth(lvBuf, 2) + 12;
+        int barW = (pillX + pillW - 8 - expW - 12) - barX;
+        if (barW >= 60) {
+            int barY = pillY + 5;
+            int barH = 10;
+            fillRect(barX, barY, barW, barH, kIron);
+            int innerW = barW - 2;
+            int fillW = (ov->nextExp > 0u)
+                            ? static_cast<int>((static_cast<uint64_t>(ov->exp) * static_cast<uint64_t>(innerW)) / ov->nextExp)
+                            : ((ov->expPercent >= 100) ? innerW : 0);
+            fillW = std::clamp(fillW, 0, innerW);
+            if (fillW > 0) {
+                fillRect(barX + 1, barY + 1, fillW, barH - 2, kGold);
+                fillRect(barX + 1, barY + 1, fillW, 2, kGoldHi);
+            }
+            drawRect(barX, barY, barW, barH, kBronze);
+        }
+    } else if (h > vpY + vpH) {
+        fillRect(0, vpY + vpH, w, h - (vpY + vpH), 0xff18120du);
+        if (w >= 40 && h >= 40) {
+            fillRect(3, h - 4, w - 6, 1, kBronze);
+            fillRect(5, h - 6, w - 10, 1, kDarkLine);
+        }
+    }
+}
+
 void blitRgbaLutToXrgb(const uint8_t* rgba, int srcW,
                        uint8_t* dstBase, uint32_t dstPitch, int dstW, int dstH,
                        int dstX, int dstY,
@@ -238,9 +465,13 @@ void blitRgbaLutToXrgb(const uint8_t* rgba, int srcW,
 #ifdef __linux__
 int drmIoctl(int fd, unsigned long req, void* arg) {
     int ret = 0;
+    int tries = 0;
     do {
         ret = ioctl(fd, req, arg);
-    } while (ret == -1 && (errno == EINTR || errno == EAGAIN));
+        if (ret == -1 && errno == EAGAIN && tries >= 4) {
+            usleep(1000);
+        }
+    } while (ret == -1 && (errno == EINTR || errno == EAGAIN) && ++tries < 64);
     return ret;
 }
 
@@ -534,7 +765,8 @@ void DualScreen::waitPendingFlips(bool waitTop, bool waitBot) {
 }
 
 void DualScreen::flushPanelToDrm(DrmPanel& panel, SDL_Surface* surf, const uint8_t* directRgba, uint64_t tag,
-                                 const TopCursorOverlay* cursorOverlay) {
+                                 const TopCursorOverlay* cursorOverlay,
+                                 const TopHudOverlay* hudOverlay) {
     if (drmFd_ < 0) return;
 
     const int bi = panel.back;
@@ -551,6 +783,30 @@ void DualScreen::flushPanelToDrm(DrmPanel& panel, SDL_Surface* surf, const uint8
         if (cursorOverlay && cursorOverlay->active) {
             drawCursorOverlayXrgb(db.map, db.pitch, panel.w, panel.h,
                                   topVpX_, topVpY_, topScaleX_, topScaleY_, *cursorOverlay);
+            const int gy = static_cast<int>(std::lround(cursorOverlay->cy - cursorOverlay->bh * 0.5f)) - 2;
+            const int gh = static_cast<int>(std::lround(cursorOverlay->bh)) + 4;
+            const int ry = topVpY_ + static_cast<int>(std::lround(static_cast<float>(gy) * topScaleY_));
+            const int rh = std::max(8, static_cast<int>(std::lround(static_cast<float>(gh) * topScaleY_)));
+            if (ry + rh + 2 >= topVpY_ + topVpH_ + 2) {
+                panel.bufHudHash[bi] = 0u;
+            }
+        }
+        const bool inBezel = topHudUsesBezel(panel.h, topVpY_, topVpH_);
+        if (inBezel) {
+            uint64_t hh = computeTopHudOverlayHash(hudOverlay);
+            if (hh != panel.bufHudHash[bi]) {
+                paintTopHudBezelXrgb(db.map, db.pitch, panel.w, panel.h,
+                                     topVpX_, topVpY_, topVpW_, topVpH_, hudOverlay);
+                panel.bufHudHash[bi] = hh;
+            }
+        } else if (hudOverlay && hudOverlay->active) {
+            paintTopHudBezelXrgb(db.map, db.pitch, panel.w, panel.h,
+                                 topVpX_, topVpY_, topVpW_, topVpH_, hudOverlay);
+            panel.bufHudHash[bi] = 0u;
+        } else if (panel.bufHudHash[bi] != 1u) {
+            paintTopHudBezelXrgb(db.map, db.pitch, panel.w, panel.h,
+                                 topVpX_, topVpY_, topVpW_, topVpH_, nullptr);
+            panel.bufHudHash[bi] = 1u;
         }
     } else if (surf && surf->pixels) {
         if (surf->w == panel.w && surf->h == panel.h) {
@@ -801,16 +1057,12 @@ bool DualScreen::initDrmDualScreen() {
         botW_ = botPanel_.w;
         botH_ = botPanel_.h;
 
-        topSurf_ = SDL_CreateRGBSurfaceWithFormat(0, topW_, topH_, 32, SDL_PIXELFORMAT_XRGB8888);
         botSurf_ = SDL_CreateRGBSurfaceWithFormat(0, kScreenW, kScreenH, 32, SDL_PIXELFORMAT_XRGB8888);
-        if (topSurf_) topRenderer_ = SDL_CreateSoftwareRenderer(topSurf_);
         if (botSurf_) bottomRenderer_ = SDL_CreateSoftwareRenderer(botSurf_);
-        if (!topSurf_ || !botSurf_ || !topRenderer_ || !bottomRenderer_) {
+        if (!botSurf_ || !bottomRenderer_) {
             destroyWindowsAndRenderers();
             return false;
         }
-        SDL_SetRenderDrawColor(topRenderer_, 18, 15, 13, 255);
-        SDL_RenderClear(topRenderer_);
         SDL_SetRenderDrawColor(bottomRenderer_, 20, 17, 15, 255);
         SDL_RenderClear(bottomRenderer_);
 
@@ -844,16 +1096,13 @@ bool DualScreen::initDrmDualScreen() {
 
         buildScaleLut(topVpW_, topVpH_, kGameW, kGameH, topSrcX_, topSrcY_);
 
-        // Pre-paint the matching RPG bezel onto both DRM dumb buffers & topSurf_
+        // Pre-paint the matching RPG bezel onto both DRM dumb buffers (topSurf_ omitted in DRM mode to save ~3.14MB RAM)
         for (int bi = 0; bi < 2; ++bi) {
             if (topPanel_.bufs[bi].map) {
                 paintRpgBezelXrgb(topPanel_.bufs[bi].map, topPanel_.bufs[bi].pitch,
                                   topPanel_.w, topPanel_.h, topVpX_, topVpY_, topVpW_, topVpH_);
             }
-        }
-        if (topSurf_ && topSurf_->pixels) {
-            paintRpgBezelXrgb(static_cast<uint8_t*>(topSurf_->pixels), static_cast<uint32_t>(topSurf_->pitch),
-                              topSurf_->w, topSurf_->h, topVpX_, topVpY_, topVpW_, topVpH_);
+            topPanel_.bufHudHash[bi] = 0u;
         }
 
         drmDual_ = true;
@@ -891,10 +1140,6 @@ void DualScreen::destroyWindowsAndRenderers() {
     vsyncEnabled_ = false;
 
 #ifdef __linux__
-    if (topSurf_) {
-        SDL_FreeSurface(topSurf_);
-        topSurf_ = nullptr;
-    }
     if (botSurf_) {
         SDL_FreeSurface(botSurf_);
         botSurf_ = nullptr;
@@ -971,30 +1216,6 @@ void DualScreen::shutdown() {
 void DualScreen::ensureBacklightsAwake(bool) {}
 #endif
 
-void DualScreen::blitTopGameFrame(const uint8_t* rgba, int srcW, int srcH) {
-#ifdef __linux__
-    (void)srcH;
-    if (drmDual_ && topSurf_) {
-        SDL_RenderSetViewport(topRenderer_, nullptr);
-        SDL_RenderSetScale(topRenderer_, 1.0f, 1.0f);
-        if (topVpW_ == kGameW * 2 && topVpH_ == kGameH * 2) {
-            blitRgba2xToXrgb(rgba, srcW, srcH, static_cast<uint8_t*>(topSurf_->pixels),
-                              static_cast<uint32_t>(topSurf_->pitch), topSurf_->w, topSurf_->h,
-                              topVpX_, topVpY_);
-        } else {
-            blitRgbaLutToXrgb(rgba, srcW, static_cast<uint8_t*>(topSurf_->pixels),
-                              static_cast<uint32_t>(topSurf_->pitch), topSurf_->w, topSurf_->h,
-                              topVpX_, topVpY_, topSrcX_, topSrcY_);
-        }
-        SDL_Rect vp{topVpX_, topVpY_, topVpW_, topVpH_};
-        SDL_RenderSetViewport(topRenderer_, &vp);
-        SDL_RenderSetScale(topRenderer_, topScaleX_, topScaleY_);
-    }
-#else
-    (void)rgba; (void)srcW; (void)srcH;
-#endif
-}
-
 void DualScreen::setSwapped(bool swapped) {
     swapped_ = swapped;
 #ifdef __linux__
@@ -1005,6 +1226,7 @@ void DualScreen::setSwapped(bool swapped) {
                 paintRpgBezelXrgb(gamePanel.bufs[bi].map, gamePanel.bufs[bi].pitch,
                                   gamePanel.w, gamePanel.h, topVpX_, topVpY_, topVpW_, topVpH_);
             }
+            gamePanel.bufHudHash[bi] = 0u;
         }
     }
 #endif
@@ -1013,12 +1235,7 @@ void DualScreen::setSwapped(bool swapped) {
 void DualScreen::beginFrame(bool clearTop, bool clearBot) {
 #ifdef __linux__
     if (drmDual_) {
-        if (clearTop && topRenderer_) {
-            SDL_RenderSetViewport(topRenderer_, nullptr);
-            SDL_RenderSetScale(topRenderer_, 1.0f, 1.0f);
-            SDL_SetRenderDrawColor(topRenderer_, 18, 15, 13, 255);
-            SDL_RenderClear(topRenderer_);
-        }
+        (void)clearTop;
         if (clearBot && bottomRenderer_) {
             SDL_RenderSetViewport(bottomRenderer_, nullptr);
             SDL_SetRenderDrawColor(bottomRenderer_, 20, 17, 15, 255);
@@ -1035,18 +1252,19 @@ void DualScreen::beginFrame(bool clearTop, bool clearBot) {
 }
 
 void DualScreen::present(bool topDirty, bool botDirty, const uint8_t* directTopRgba,
-                         const TopCursorOverlay* cursorOverlay) {
+                         const TopCursorOverlay* cursorOverlay,
+                         const TopHudOverlay* hudOverlay) {
 #ifdef __linux__
     if (drmDual_) {
         drainDrmFlipEvents(0);
         if (!swapped_) {
             waitPendingFlips(topDirty, botDirty);
-            if (topDirty) flushPanelToDrm(topPanel_, topSurf_, directTopRgba, 1u, cursorOverlay);
-            if (botDirty) flushPanelToDrm(botPanel_, botSurf_, nullptr, 2u, nullptr);
+            if (topDirty) flushPanelToDrm(topPanel_, nullptr, directTopRgba, 1u, cursorOverlay, hudOverlay);
+            if (botDirty) flushPanelToDrm(botPanel_, botSurf_, nullptr, 2u, nullptr, nullptr);
         } else {
             waitPendingFlips(botDirty, topDirty);
-            if (botDirty) flushPanelToDrm(topPanel_, botSurf_, nullptr, 1u, nullptr);
-            if (topDirty) flushPanelToDrm(botPanel_, topSurf_, directTopRgba, 2u, cursorOverlay);
+            if (botDirty) flushPanelToDrm(topPanel_, botSurf_, nullptr, 1u, nullptr, nullptr);
+            if (topDirty) flushPanelToDrm(botPanel_, nullptr, directTopRgba, 2u, cursorOverlay, hudOverlay);
         }
         return;
     }
@@ -1055,6 +1273,7 @@ void DualScreen::present(bool topDirty, bool botDirty, const uint8_t* directTopR
     (void)botDirty;
     (void)directTopRgba;
     (void)cursorOverlay;
+    (void)hudOverlay;
     SDL_RenderPresent(topRenderer_);
 }
 

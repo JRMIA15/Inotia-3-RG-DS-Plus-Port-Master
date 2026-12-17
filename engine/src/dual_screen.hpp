@@ -19,6 +19,15 @@ struct TopCursorOverlay {
     float bh = 40.0f;
 };
 
+struct TopHudOverlay {
+    bool active = false;
+    int level = 0;
+    uint32_t exp = 0;
+    uint32_t nextExp = 0;
+    int expPercent = 0;
+    std::string name;
+};
+
 /// Manages RG DS Plus dual 1024x768 displays (native Linux DRM/KMS DSI-1 + DSI-2 on BananaOS)
 /// with desktop single-window SDL2 fallback.
 class DualScreen {
@@ -39,10 +48,8 @@ public:
     /// from the 480x320 framebuffer into the back dumb buffer (skipping topSurf_ intermediate copy).
     void present(bool topDirty = true, bool botDirty = true,
                  const uint8_t* directTopRgba = nullptr,
-                 const TopCursorOverlay* cursorOverlay = nullptr);
-
-    /// Blit Gles1Hle RGBA32 framebuffer into top panel software surface (used when top has SDL overlay).
-    void blitTopGameFrame(const uint8_t* rgba, int srcW, int srcH);
+                 const TopCursorOverlay* cursorOverlay = nullptr,
+                 const TopHudOverlay* hudOverlay = nullptr);
 
     /// Re-awakens any dual-panel backlight/DPMS turned off by BananaOS lid-close suspend.
     void ensureBacklightsAwake(bool force = false);
@@ -87,6 +94,7 @@ private:
         int w = 1024;
         int h = 768;
         DrmDumbBuffer bufs[2]{};
+        uint64_t bufHudHash[2]{0u, 0u};
         int back = 0;
         bool flipPending = false;
         bool firstFlipLogged = false;
@@ -103,7 +111,6 @@ private:
     int drmFd_ = -1;
     DrmPanel topPanel_{};
     DrmPanel botPanel_{};
-    SDL_Surface* topSurf_ = nullptr;
     SDL_Surface* botSurf_ = nullptr;
     std::vector<SavedBacklight> savedBacklights_;
     std::vector<int> topSrcX_;
@@ -115,7 +122,8 @@ private:
     void drainDrmFlipEvents(int timeoutMs);
     void waitPendingFlips(bool waitTop, bool waitBot);
     void flushPanelToDrm(DrmPanel& panel, SDL_Surface* surf, const uint8_t* directRgba, uint64_t tag,
-                         const TopCursorOverlay* cursorOverlay = nullptr);
+                         const TopCursorOverlay* cursorOverlay = nullptr,
+                         const TopHudOverlay* hudOverlay = nullptr);
     void destroyDrmPanel(DrmPanel& panel);
 #endif
 

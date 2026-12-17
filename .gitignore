@@ -21,5 +21,7 @@ engine/build-aarch64/
 engine/build*/
 *.log
 log.txt
+release/
+*.zip
 .DS_Store
 Thumbs.db

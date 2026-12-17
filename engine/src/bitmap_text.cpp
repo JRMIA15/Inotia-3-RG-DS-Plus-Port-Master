@@ -127,6 +127,10 @@ int BitmapText::measureWidth(const std::string& text, int scale) {
     return static_cast<int>(text.size()) * (6 * scale) - scale;
 }
 
+const uint8_t* BitmapText::glyphColumns(char c) {
+    return findGlyph(c);
+}
+
 void BitmapText::draw(SDL_Renderer* ren, int x, int y, int scale, const std::string& text,
                       uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
     if (!ren || text.empty() || scale <= 0) return;
@@ -167,7 +171,7 @@ void BitmapText::drawShadowed(SDL_Renderer* ren, int x, int y, int scale, const 
                               uint8_t r, uint8_t g, uint8_t b, uint8_t a) {
     if (!ren || text.empty() || scale <= 0) return;
     int off = std::max(1, scale);
-    draw(ren, x + off, y + off, scale, text, 12, 9, 7, static_cast<uint8_t>((a * 215) / 255));
+    draw(ren, x + off, y + off, scale, text, 10, 7, 5, a);
     draw(ren, x, y, scale, text, r, g, b, a);
 }
 

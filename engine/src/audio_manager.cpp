@@ -171,6 +171,7 @@ void AudioManager::shutdown() {
         if (kv.second) Mix_FreeChunk(kv.second);
     }
     chunkCache_.clear();
+    chunkLru_.clear();
     lowerFileIndex_.clear();
 
     if (available_) {
@@ -245,6 +246,43 @@ void AudioManager::onSoundCreate(int id, const std::string& name, bool isStreami
     slots_[id] = s;
 }
 
+void AudioManager::touchChunkLru(const std::string& path) {
+    chunkLru_.remove(path);
+    chunkLru_.push_front(path);
+}
+
+void AudioManager::evictChunkCacheIfNeeded() {
+    size_t attempts = chunkLru_.size();
+    while (chunkCache_.size() >= kMaxCachedChunks && !chunkLru_.empty() && attempts-- > 0) {
+        const std::string victim = chunkLru_.back();
+        chunkLru_.pop_back();
+        auto cit = chunkCache_.find(victim);
+        if (cit == chunkCache_.end()) continue;
+        Mix_Chunk* chPtr = cit->second;
+        bool inUse = false;
+        if (available_ && chPtr) {
+            for (int c = 0; c < 16; ++c) {
+                if (Mix_Playing(c) && Mix_GetChunk(c) == chPtr) {
+                    inUse = true;
+                    break;
+                }
+            }
+        }
+        if (inUse) {
+            chunkLru_.push_front(victim);
+            continue;
+        }
+        for (auto& kv : slots_) {
+            if (kv.second.chunk == chPtr) {
+                kv.second.chunk = nullptr;
+                kv.second.channel = -1;
+            }
+        }
+        if (chPtr) Mix_FreeChunk(chPtr);
+        chunkCache_.erase(cit);
+    }
+}
+
 void AudioManager::onSoundPlay(int id, int repeat) {
     auto it = slots_.find(id);
     if (it == slots_.end()) return;
@@ -298,11 +336,14 @@ void AudioManager::onSoundPlay(int id, int repeat) {
             auto cit = chunkCache_.find(path);
             if (cit != chunkCache_.end()) {
                 s.chunk = cit->second;
+                touchChunkLru(path);
             } else {
+                evictChunkCacheIfNeeded();
                 s.chunk = Mix_LoadWAV(path.c_str());
                 if (s.chunk) {
                     Mix_VolumeChunk(s.chunk, MIX_MAX_VOLUME);
                     chunkCache_[path] = s.chunk;
+                    chunkLru_.push_front(path);
                 } else if (loadErrLogCount_ < 5) {
                     loadErrLogCount_++;
                     std::cerr << "[Audio] Mix_LoadWAV failed for " << path << ": " << Mix_GetError() << "\n";

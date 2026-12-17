@@ -16,8 +16,9 @@ A native AArch64 C++17 + SDL2 cleanroom High-Level Emulation (HLE) compatibility
 - **Native Dual-Screen Linux DRM/KMS (`DSI-1` + `DSI-2`):** Direct double-buffered page-flipping on BananaOS with wake/lid-close backlight & DPMS recovery, plus desktop single-window SDL2 fallback.
 - **ARMv5/Thumb + GLES 1.1 + JNI/libc HLE Runtime:** Executes the original Android `libgame.so` with native C++ accelerators (`SPR_Draw`, zlib/LZMA, CRC32), GLES1 MVP/texture caching, and 1:1 normal/flipped sprite fast paths.
 - **RK3566 Cortex-A55 Tuned:** Cross-compiled with `-mcpu=cortex-a55 -flto=auto`, adaptive timer pacing, and dirty-hash bottom-HUD redraws.
-- **1024×768 Bottom Touchscreen Decks (Zero Mirroring):**
-  - **Command Deck:** Live interactive minimap (tap to walk), 3-member party cards (live HP/MP, critical HP alert, tap to switch), 6 skill/item shortcut slots with live cooldown overlays, `Page A / Page B` toggle, `X / Y / L1` button binding, `1x / 2x / 3x` Fast-Forward, and 4-slot Quick Save/Load/Delete.
+- **1024×768 Bottom Touchscreen Decks (Zero Mirroring) & Top-Screen Bezel HUD:**
+  - **Top-Screen Carnia Bezel HUD:** Displays `LV.<N>`, hero name, framed EXP progress bar, and `EXP %` in the bottom bezel strip (`y = 746..764`) without covering gameplay pixels.
+  - **Command Deck:** Live interactive minimap (tap to walk), 3-member party cards (live HP/MP, `Lv.<N>`, framed EXP bar, critical HP alert, tap to switch), 6 skill/item shortcut slots with live cooldown overlays and real-time item counters (`xN` / `x0`), `Page A / Page B` toggle, `X / Y / L1` button binding, `1x / 2x / 3x` Fast-Forward, and 4-slot Quick Save/Load/Delete.
   - **Pause Deck:** Direct skill-to-slot binding synced to the currently selected party member/mercenary (`Page A` & `Page B`), Pause tabs, and 4-slot Quick Save/Load.
   - **Cutscene Deck:** Clean top-screen cutscene focus with dedicated `Next Dialog`, `Skip Cutscene`, `Speed`, and save controls below.
 - **Universal 1st-Screen Hover Cursor:** Full D-Pad / Analog navigation across all top-screen menus (`Status` through `System`), character portrait tabs (`Status`/`Equip`/`Skill`/`Party`), `Shop` & `Mixture` screens, `NPCPopup` task rows, and `OK`/`Yes`/`No`/`Close` popups with sprite-accurate bounds.

@@ -22,6 +22,7 @@ public:
                                      uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255);
 
     static int measureWidth(const std::string& text, int scale);
+    static const uint8_t* glyphColumns(char c);
 };
 
 } // namespace inotia3
